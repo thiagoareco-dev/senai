@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Importância das Soft Skills para o Desenvolvedor de Soluções Moderno — Fundamentação Técnica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A2540;
+    --navy-deep:#061A2E;
+    --red:#E4002B;
+    --steel:#4A5C6A;
+    --paper:#F3F5F7;
+    --paper-line: rgba(10,37,64,0.08);
+    --white:#FFFFFF;
+    --ink:#12202E;
+    --muted:#5C6E7C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    color:var(--navy);
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.04em;
+  }
+  a{color:inherit;}
+
+  /* Blueprint grid backdrop */
+  .blueprint{
+    position:relative;
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size:40px 40px;
+  }
+  .blueprint.dark{
+    --paper-line: rgba(255,255,255,0.08);
+    background-color:var(--navy-deep);
+  }
+
+  /* Header / masthead */
+  header.masthead{
+    background:var(--navy-deep);
+    color:var(--white);
+    padding:18px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:4px solid var(--red);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .brandmark{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brandmark .s{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:800;
+    font-size:1.7rem;
+    letter-spacing:0.08em;
+    border:2px solid var(--red);
+    color:var(--white);
+    padding:2px 10px;
+  }
+  .brandmark .lockup{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.14em;
+    line-height:1.3;
+    text-transform:uppercase;
+    color:#B9C6D3;
+  }
+  .brandmark .lockup strong{ color:var(--white); }
+  header.masthead .doc-id{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:#8CA0B3;
+    text-align:right;
+  }
+
+  /* Hero */
+  .hero{
+    padding:100px 40px 90px;
+    position:relative;
+  }
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.18em;
+    color:var(--red);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .hero .eyebrow::before{
+    content:"";
+    width:34px; height:1px;
+    background:var(--red);
+  }
+  .year-lead{
+    font-family:'Barlow Condensed', sans-serif;
+    font-size:clamp(1.4rem, 3.2vw, 2.4rem);
+    font-weight:800;
+    letter-spacing:0.06em;
+    color:var(--navy);
+    margin-bottom:14px;
+  }
+  .hero h1{
+    font-size:clamp(2.2rem, 6vw, 4.6rem);
+    font-weight:800;
+    line-height:1.02;
+    max-width:20ch;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--red);
+  }
+  .hero .sub{
+    max-width:680px;
+    margin-top:26px;
+    font-size:1.08rem;
+    color:var(--muted);
+  }
+  .hero .specs{
+    margin-top:56px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:0;
+    border-top:1px solid var(--paper-line);
+    border-left:1px solid var(--paper-line);
+    max-width:900px;
+  }
+  .hero .specs div{
+    border-right:1px solid var(--paper-line);
+    border-bottom:1px solid var(--paper-line);
+    padding:16px 18px;
+  }
+  .hero .specs .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.1em;
+    color:var(--steel);
+    text-transform:uppercase;
+  }
+  .hero .specs .val{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:1.35rem;
+    color:var(--navy);
+    margin-top:4px;
+  }
+
+  /* Section shell */
+  section{
+    padding:80px 40px;
+  }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:18px;
+    margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+  .section-head .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    color:var(--white);
+    background:var(--navy);
+    padding:4px 10px;
+  }
+  .section-head h2{
+    font-size:clamp(1.8rem, 4vw, 2.7rem);
+    font-weight:700;
+  }
+  .lede{
+    max-width:70ch;
+    color:var(--muted);
+    font-size:1.02rem;
+    margin-bottom:36px;
+  }
+
+  /* Transição narrativa */
+  .transicao{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:60px;
+    max-width:1180px;
+    margin:0 auto;
+    align-items:start;
+  }
+  @media(max-width:840px){ .transicao{grid-template-columns:1fr;} }
+  .transicao p{ margin-bottom:18px; color:var(--ink); }
+  .transicao p strong{ color:var(--navy); }
+  .track{
+    border:1px solid var(--paper-line);
+    background:var(--white);
+    padding:26px;
+  }
+  .track .row{
+    display:flex;
+    gap:16px;
+    padding:16px 0;
+    border-bottom:1px dashed var(--paper-line);
+  }
+  .track .row:last-child{ border-bottom:none; }
+  .track .row .node{
+    width:34px; height:34px; flex:0 0 34px;
+    border:2px solid var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--navy);
+  }
+  .track .row.active .node{
+    background:var(--red);
+    border-color:var(--red);
+    color:var(--white);
+  }
+  .track .row h4{
+    font-family:'Inter'; font-weight:700; font-size:0.95rem; color:var(--navy);
+  }
+  .track .row p{ font-size:0.88rem; color:var(--muted); margin:2px 0 0; }
+
+  .cite-plate{
+    max-width:900px; margin:0 auto 44px;
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-left:4px solid var(--navy);
+    padding:22px 26px;
+    display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;
+  }
+  .cite-tag{
+    font-size:0.68rem; letter-spacing:0.12em; color:var(--white);
+    background:var(--navy); padding:4px 10px; flex:0 0 auto;
+    margin-top:2px;
+  }
+  .cite-plate.accent{ border-left-color:var(--red); }
+  .cite-plate.accent .cite-tag{ background:var(--red); }
+  .cite-text{
+    font-size:0.98rem; color:var(--ink); flex:1 1 320px; text-align:left;
+  }
+  .cite-text em{ color:var(--navy); font-style:normal; font-weight:600; }
+  .cite-text .fonte{
+    display:block; margin-top:8px; font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem; color:var(--steel); letter-spacing:0.06em;
+  }
+
+  /* Cenários - seção escura */
+  .cenarios{
+    background:var(--navy-deep);
+    color:#DCE5EC;
+  }
+  .cenarios .section-head h2{ color:var(--white); }
+  .cenarios .section-head .tag{ background:var(--red); }
+  .cenarios .lede{ color:#9FB1C0; }
+  .quote-block{
+    max-width:900px;
+    margin:0 auto 50px;
+    border-left:3px solid var(--red);
+    padding:6px 0 6px 28px;
+  }
+  .quote-block p{
+    font-family:'Barlow Condensed', sans-serif;
+    font-size:clamp(1.2rem, 2.6vw, 1.7rem);
+    font-weight:600;
+    color:var(--white);
+    line-height:1.3;
+  }
+  .cenarios-grid{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1px;
+    background:rgba(255,255,255,0.1);
+  }
+  @media(max-width:840px){ .cenarios-grid{grid-template-columns:1fr;} }
+  .cenarios-grid .card{
+    background:var(--navy-deep);
+    padding:34px 30px;
+  }
+  .cenarios-grid .card.destaque{
+    background:#0d2c48;
+  }
+  .cenarios-grid .num{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--red);
+    font-size:0.78rem;
+  }
+  .cenarios-grid h4{
+    font-family:'Barlow Condensed'; font-weight:700; font-size:1.5rem;
+    color:var(--white); margin:10px 0 14px; text-transform:uppercase;
+  }
+  .cenarios-grid p{ font-size:0.9rem; color:#9FB1C0; margin-bottom:14px; }
+  .cenarios-grid ul{ list-style:none; padding:0; }
+  .cenarios-grid li{
+    font-size:0.85rem; color:#C4D2DD;
+    padding-left:16px; position:relative; margin-bottom:8px;
+  }
+  .cenarios-grid li::before{
+    content:"—"; position:absolute; left:0; color:var(--red);
+  }
+  .cenarios-grid .veredito{
+    margin-top:18px; padding-top:16px; border-top:1px dashed rgba(255,255,255,0.15);
+    font-size:0.78rem; font-family:'IBM Plex Mono', monospace; letter-spacing:0.05em;
+    color:var(--white);
+  }
+
+  /* Exemplo comparativo */
+  .exemplo{
+    background:var(--paper);
+  }
+  .exemplo-grid{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:1fr 1fr; gap:24px;
+  }
+  @media(max-width:840px){ .exemplo-grid{grid-template-columns:1fr;} }
+  .prompt-card{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    padding:26px 24px;
+    position:relative;
+  }
+  .prompt-card.fraco{ border-top:4px solid var(--steel); }
+  .prompt-card.forte{ border-top:4px solid var(--red); }
+  .prompt-card .idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem; letter-spacing:0.1em; color:var(--steel);
+  }
+  .prompt-card h4{
+    font-family:'Barlow Condensed'; font-weight:700; font-size:1.25rem;
+    color:var(--navy); text-transform:uppercase; margin:8px 0 14px;
+  }
+  .prompt-box{
+    background:var(--navy-deep);
+    color:#DCE5EC;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.82rem;
+    padding:16px 18px;
+    line-height:1.55;
+    margin-bottom:16px;
+  }
+  .prompt-card p{ font-size:0.88rem; color:var(--muted); }
+  .prompt-card .resultado{
+    margin-top:14px; padding-top:12px; border-top:1px dashed var(--paper-line);
+    font-size:0.8rem; color:var(--steel); font-family:'IBM Plex Mono', monospace;
+  }
+  .prompt-card.forte .resultado{ color:var(--navy); font-weight:600; }
+  .seta-vs{
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed'; font-weight:800; color:var(--steel);
+    font-size:1rem; letter-spacing:0.1em;
+  }
+
+  /* Síntese - colunas */
+  .sintese{
+    background:var(--white);
+  }
+  .colunas-intro{
+    max-width:900px; margin:0 auto 50px; text-align:left;
+  }
+  .sintese-colunas{
+    max-width:1000px; margin:0 auto;
+    display:grid; grid-template-columns:1fr auto 1fr; gap:0; align-items:center;
+    border-top:3px solid var(--navy);
+  }
+  @media(max-width:760px){ .sintese-colunas{grid-template-columns:1fr;} }
+  .sintese-colunas .coluna{
+    background:var(--paper);
+    border-left:1px solid var(--paper-line);
+    border-right:1px solid var(--paper-line);
+    padding:36px 28px 40px;
+    text-align:center;
+  }
+  .sintese-colunas .plus{
+    font-family:'Barlow Condensed'; font-weight:800; font-size:2rem;
+    color:var(--red); text-align:center; padding:0 18px;
+  }
+  @media(max-width:760px){ .sintese-colunas .plus{ padding:14px 0; } }
+  .coluna .capitel{
+    font-family:'Barlow Condensed'; font-weight:800; font-size:2.2rem;
+    color:var(--red); line-height:1;
+  }
+  .coluna .grego{
+    font-family:'IBM Plex Mono', monospace; font-size:0.7rem;
+    color:var(--steel); letter-spacing:0.1em; margin-top:6px;
+  }
+  .coluna h4{
+    margin-top:16px; font-family:'Barlow Condensed'; font-weight:700;
+    font-size:1.25rem; color:var(--navy); text-transform:uppercase;
+  }
+  .coluna p{ margin-top:12px; font-size:0.87rem; color:var(--muted); text-align:left; }
+  .coluna .pedestal{
+    margin-top:24px; height:8px; background:var(--navy);
+  }
+  .resultado-final{
+    max-width:1000px; margin:0 auto; background:var(--navy);
+    color:var(--white); text-align:center; padding:22px 26px;
+  }
+  .resultado-final p{ font-family:'Barlow Condensed'; font-weight:700; font-size:1.2rem; text-transform:uppercase; letter-spacing:0.02em; }
+
+  /* Encerramento / CTA institucional */
+  .encerramento{
+    background:var(--navy);
+    color:var(--white);
+    text-align:center;
+  }
+  .encerramento h2{ color:var(--white); font-size:clamp(1.8rem,4vw,2.6rem); max-width:22ch; margin:0 auto 20px; }
+  .encerramento p{ max-width:640px; margin:0 auto; color:#B9C6D3; }
+
+  /* Footer institucional */
+  footer{
+    background:var(--navy-deep);
+    color:#8CA0B3;
+    padding:34px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    font-size:0.76rem;
+    font-family:'IBM Plex Mono', monospace;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  footer .fbrand{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  footer .fbrand span{ color:#DCE5EC; letter-spacing:0.08em; }
+
+  /* Reveal on scroll */
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .prompt-card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="brandmark">
+    <div class="s">S</div>
+    <div class="lockup">SISTEMA S<br><strong>SENAI · FIESC</strong> — SANTA CATARINA</div>
+  </div>
+  <div class="doc-id">PRANCHA 08/01 · REV. A<br>SOFT SKILLS · DESENVOLVEDOR</div>
+</header>
+
+<div class="hero blueprint">
+  <div class="year-lead mono">FUNDAMENTAÇÃO TÉCNICA</div>
+  <div class="eyebrow mono">CADERNO TÉCNICO — COMPETÊNCIAS HUMANAS</div>
+  <h1>A importância das <em>soft skills</em> para o desenvolvedor de soluções moderno</h1>
+  <p class="sub">Durante décadas, o valor de um desenvolvedor foi medido pelo que ele sabia de sintaxe, algoritmos e frameworks. Essa base continua indispensável — mas deixou de ser o diferencial. À medida que a inteligência artificial automatiza a parte técnica, o que distingue um profissional passa a ser aquilo que a máquina não replica: julgamento, comunicação, colaboração e a capacidade de decidir qual problema vale a pena resolver.</p>
+
+  <div class="specs">
+    <div>
+      <div class="label mono">EIXO 01</div>
+      <div class="val">Filosofia</div>
+    </div>
+    <div>
+      <div class="label mono">EIXO 02</div>
+      <div class="val">Psicologia e mercado</div>
+    </div>
+    <div>
+      <div class="label mono">EIXO 03</div>
+      <div class="val">Aplicação real</div>
+    </div>
+  </div>
+</div>
+
+<section class="blueprint">
+  <div class="section-head">
+    <span class="tag mono">01 — FILOSOFIA</span>
+    <h2>O que é uma soft skill, de fato</h2>
+  </div>
+  <p class="lede">O nome engana. Chamá-las de "soft" (suaves, leves) sugere algo secundário, oposto ao rigor das hard skills. Mas a distinção real não é de importância — é de função. As hard skills permitem fazer o trabalho; as soft skills determinam o quão bem esse trabalho é feito com outras pessoas, sob pressão e ao longo do tempo.</p>
+
+  <div class="transicao">
+    <div class="reveal">
+      <p>Uma definição mais honesta seria:</p>
+    </div>
+    <div></div>
+  </div>
+
+  <div class="cite-plate accent reveal">
+    <span class="cite-tag mono">DEFINIÇÃO</span>
+    <p class="cite-text">"Hard skills ajudam você a fazer o trabalho; soft skills determinam quão bem você o faz com os outros, sob pressão e ao longo do tempo. A diferença entre elas não é de valor — é de natureza. Um profissional forte em técnica, mas fraco em comunicação, frequentemente fracassa; um profissional forte em soft skills, mas sem base técnica, sequer é contratado."<span class="fonte">SÍNTESE — EMPREGADORES E MERCADO, 2026</span></p>
+  </div>
+
+  <div class="transicao">
+    <div class="reveal">
+      <p>Há uma questão filosófica no centro do tema. O software não é um fim em si — é um <strong>meio</strong> para resolver um problema humano. E problemas humanos são ambíguos, contraditórios e cheios de contexto. Nenhuma quantidade de domínio técnico resolve um problema que foi <strong>mal compreendido</strong> desde o início.</p>
+      <p>É por isso que as soft skills não são um "verniz" sobre a competência técnica. Elas são a camada que conecta a técnica ao mundo real: entender o que o usuário precisa, negociar o que é viável, comunicar decisões e assumir responsabilidade pelo resultado. Sem essa camada, a técnica opera no vácuo.</p>
+      <p>Autores da área de psicologia organizacional vão além: capacidades como <strong>aplicar informação, conectar-se com os outros, questionar suposições, exercer julgamento e adaptar-se à mudança</strong> são justamente as habilidades que a tecnologia não consegue replicar de forma eficaz. Elas não são "soft" — são humanas.</p>
+    </div>
+    <div class="track reveal">
+      <div class="row">
+        <div class="node">01</div>
+        <div><h4>Hard skills</h4><p>Mensuráveis e ensináveis: código, algoritmos, ferramentas. Permitem fazer o trabalho.</p></div>
+      </div>
+      <div class="row active">
+        <div class="node">02</div>
+        <div><h4>Soft skills</h4><p>Comportamentais e relacionais: comunicação, julgamento, adaptação. Determinam como o trabalho é feito.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cenarios">
+  <div class="section-head">
+    <span class="tag mono">02 — MERCADO</span>
+    <h2>O que os dados de 2026 mostram</h2>
+  </div>
+  <p class="lede">A tese não é apenas retórica de RH. Estudos que analisam bilhões de vagas e milhares de gestores convergem para o mesmo ponto: à medida que a IA se espalha, a expertise distintamente humana se valoriza — e o mercado paga por isso.</p>
+
+  <div class="quote-block reveal">
+    <p>"Quanto mais a IA é implantada, mais a expertise distintamente humana é valorizada. Nas funções mais expostas à IA, as habilidades ligadas a empatia, julgamento e criatividade estão sendo exigidas cerca de 2,5 vezes mais rápido."</p>
+  </div>
+
+  <div class="cenarios-grid">
+    <div class="card reveal">
+      <div class="num mono">SINAL 01 · DEMANDA</div>
+      <h4>O mercado já precificou</h4>
+      <p>Os números vêm de pesquisas de larga escala (PwC, WEF, Lightcast, Deloitte) e apontam a mesma direção.</p>
+      <ul>
+        <li>93% dos empregadores afirmam que soft skills são essenciais na contratação</li>
+        <li>Vagas que pedem habilidades de IA têm prêmio salarial de ~28% — e 8 das 10 competências mais exigidas nessas vagas são humanas</li>
+        <li>Cargos de liderança tiveram crescimento salarial 42% mais rápido desde 2021</li>
+        <li>52% das novas competências exigidas em posições de entrada expostas à IA são "seniores" (julgamento, liderança)</li>
+      </ul>
+      <div class="veredito">FONTE · PWC AI JOBS BAROMETER / LIGHTCAST</div>
+    </div>
+    <div class="card destaque reveal">
+      <div class="num mono">SINAL 02 · O QUE MUDA</div>
+      <h4>A técnica virou commodity</h4>
+      <p>O que se automatiza perde escassez; o que permanece humano ganha valor relativo.</p>
+      <ul>
+        <li>68% das habilidades digitais serão transformadas pela IA, contra apenas 35% das habilidades humanas (WEF)</li>
+        <li>A meia-vida do conhecimento técnico em tecnologia caiu para menos de 2,5 anos (IBM)</li>
+        <li>83% dos trabalhadores acreditam que a IA tornará as habilidades humanas mais críticas, não menos (Workday)</li>
+        <li>Mais de 85% dos jovens profissionais que usam IA enfatizam as soft skills para a carreira (Deloitte)</li>
+      </ul>
+      <div class="veredito">FONTE · WEF / IBM / WORKDAY / DELOITTE</div>
+    </div>
+  </div>
+</section>
+
+<section class="exemplo">
+  <div class="section-head">
+    <span class="tag mono">03 — PSICOLOGIA</span>
+    <h2>Os fatores psicológicos por trás das soft skills</h2>
+  </div>
+  <p class="lede">Soft skills não são traços fixos de personalidade — são competências que operam sobre mecanismos psicológicos concretos. Entender esses mecanismos ajuda a explicar por que times tecnicamente brilhantes às vezes falham, e por que times "medianos" no papel entregam muito acima da média.</p>
+
+  <div class="exemplo-grid">
+    <div class="prompt-card fraco reveal">
+      <span class="idx mono">TIME SEM SEGURANÇA PSICOLÓGICA</span>
+      <h4>O medo trava a técnica</h4>
+      <div class="prompt-box">SINTOMAS OBSERVÁVEIS:
+- ninguém admite não saber ("vou fingir que entendi")
+- bugs escondidos por medo de julgamento
+- code review vira ataque pessoal → defensividade
+- ideias novas silenciadas ("melhor não me expor")
+- erros repetidos, pois não são discutidos abertamente
+
+CONSEQUÊNCIA: o conhecimento não circula</div>
+      <p>A segurança psicológica — a crença de que é seguro assumir riscos interpessoais — é hoje um dos fatores mais estudados em desempenho de times. Sem ela, a competência técnica individual não se converte em resultado coletivo: o medo bloqueia a troca.</p>
+      <div class="resultado">RESULTADO · TALENTO DESPERDIÇADO</div>
+    </div>
+    <div class="prompt-card forte reveal">
+      <span class="idx mono">TIME COM MATURIDADE EMOCIONAL</span>
+      <h4>A confiança destrava o coletivo</h4>
+      <div class="prompt-box">MECANISMOS EM AÇÃO:
+- inteligência emocional → conflitos viram debate técnico
+- escuta ativa → o requisito é entendido de verdade
+- humildade intelectual → "não sei, vamos investigar"
+- empatia → decisões pensam no usuário e no colega
+- resiliência → o erro é aprendizado, não vergonha
+
+CONSEQUÊNCIA: o conhecimento se multiplica</div>
+      <p>Aqui os mesmos indivíduos rendem mais. A inteligência emocional regula a reação sob pressão; a empatia melhora a leitura do problema; a humildade abre espaço para aprender. As soft skills são o "sistema operacional" sobre o qual a técnica roda.</p>
+      <div class="resultado">RESULTADO · INTELIGÊNCIA COLETIVA</div>
+    </div>
+  </div>
+</section>
+
+<section class="blueprint">
+  <div class="section-head">
+    <span class="tag mono">04 — APLICAÇÃO</span>
+    <h2>Como isso aparece no dia a dia real</h2>
+  </div>
+  <p class="lede">Filosofia e estatística só importam se descem ao concreto. Veja onde, na rotina de quem desenvolve soluções, cada soft skill deixa de ser abstração e vira a diferença entre entregar valor ou gerar retrabalho — muitas vezes no mesmo momento em que a técnica parecia ser o único requisito.</p>
+
+  <div class="cite-plate reveal">
+    <span class="cite-tag mono">PRINCÍPIO</span>
+    <p class="cite-text">"Não importa quão poderosa seja a ferramenta: ela é inútil se apontada para o problema errado. Alguém ainda precisa decidir o que perguntar, por que aquilo importa e como é o sucesso — antes de a IA entrar em cena."<span class="fonte">PRINCÍPIO DE ENQUADRAMENTO DO PROBLEMA</span></p>
+  </div>
+
+  <div class="transicao">
+    <div class="reveal">
+      <p><strong>Enquadrar o problema (problem framing).</strong> Antes de codar, decidir qual é a pergunta certa. A IA responde a prompts, mas quem define o problema que vale a pena resolver é a pessoa. Esta é a soft skill mais econômica que existe: evita construir a coisa errada com perfeição.</p>
+      <p><strong>Comunicar com técnicos e não técnicos.</strong> Traduzir uma limitação de arquitetura para um gestor, ou uma necessidade de negócio para o time. Em equipes globais, a comunicação afeta diretamente produtividade e confiança.</p>
+      <p><strong>Colaborar no code review.</strong> Dar e receber crítica sobre o código sem ego, separando a pessoa do trabalho. É onde a maturidade emocional se torna prática de engenharia.</p>
+      <p><strong>Validar criticamente a IA.</strong> Saber quando confiar e quando sobrepor uma sugestão automatizada — hoje classificada como soft skill, não competência técnica. Código plausível não é código correto, e o julgamento é humano.</p>
+      <p><strong>Adaptar-se e aprender continuamente.</strong> Com a meia-vida técnica encolhendo, a vantagem não está em decorar uma ferramenta, mas em aprender, desaprender e reaprender a cada ciclo de disrupção.</p>
+    </div>
+    <div class="track reveal">
+      <div class="row">
+        <div class="node">01</div>
+        <div><h4>Enquadrar o problema</h4><p>Decidir o que perguntar antes de a IA responder.</p></div>
+      </div>
+      <div class="row">
+        <div class="node">02</div>
+        <div><h4>Comunicar</h4><p>Traduzir entre técnica e negócio; construir confiança.</p></div>
+      </div>
+      <div class="row active">
+        <div class="node">03</div>
+        <div><h4>Colaborar</h4><p>Code review sem ego; separar pessoa de trabalho.</p></div>
+      </div>
+      <div class="row">
+        <div class="node">04</div>
+        <div><h4>Julgar a IA</h4><p>Saber quando confiar e quando sobrepor a máquina.</p></div>
+      </div>
+      <div class="row">
+        <div class="node">05</div>
+        <div><h4>Aprender sempre</h4><p>Aprender, desaprender e reaprender a cada ciclo.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cenarios">
+  <div class="section-head">
+    <span class="tag mono">05 — DESENVOLVIMENTO</span>
+    <h2>Soft skills se aprendem — e como</h2>
+  </div>
+  <p class="lede">O maior mito sobre soft skills é que "se nasce com elas". A pesquisa contradiz isso: são competências treináveis, e o mercado já investe pesado nisso. O que muda é o método — não se aprende empatia decorando definições, mas praticando em contexto real, com feedback.</p>
+
+  <div class="cenarios-grid">
+    <div class="card reveal">
+      <div class="num mono">EVIDÊNCIA</div>
+      <h4>O investimento já acontece</h4>
+      <p>Organizações tratam soft skills como infraestrutura de transformação, não como cortesia.</p>
+      <ul>
+        <li>87% das empresas veem soft skills como cruciais para a transformação digital</li>
+        <li>76% dos trabalhadores as consideram essenciais para se manter competitivo</li>
+        <li>60% dos aprendizes dedicam mais tempo a elas do que há cinco anos</li>
+        <li>70% dos esforços de mudança organizacional falham por falta de soft skills nas lideranças</li>
+      </ul>
+      <div class="veredito">FONTE · ESTATÍSTICAS DE DESENVOLVIMENTO, 2026</div>
+    </div>
+    <div class="card destaque reveal">
+      <div class="num mono">MÉTODO</div>
+      <h4>Como desenvolvê-las na prática</h4>
+      <p>A técnica de aprendizado é diferente da técnica de programação — é experiencial.</p>
+      <ul>
+        <li>Projetos reais e interdisciplinares que exigem julgamento e negociação</li>
+        <li>Feedback contínuo (ex.: ciclos 360°) para calibrar o comportamento</li>
+        <li>Pair programming e mentoria: aprender com quem tem repertório</li>
+        <li>Reflexão sobre o processo, não só sobre o resultado final</li>
+        <li>Exposição deliberada a desconforto: falar em público, mediar conflito</li>
+      </ul>
+      <div class="veredito">NATUREZA · APRENDIZADO EXPERIENCIAL</div>
+    </div>
+  </div>
+</section>
+
+<section class="sintese">
+  <div class="section-head">
+    <span class="tag mono">06 — SÍNTESE</span>
+    <h2>A integração que define o profissional do futuro</h2>
+  </div>
+  <div class="colunas-intro">
+    <p class="lede">O erro é pensar em "hard skills versus soft skills". O objetivo não é escolher um lado — é a integração. A base técnica abre portas; as soft skills determinam até onde se vai depois de entrar. Combinar as duas é, segundo os dados, 95% mais difícil de encontrar — e é exatamente por isso que essa combinação é tão valiosa.</p>
+  </div>
+
+  <div class="sintese-colunas reveal">
+    <div class="coluna">
+      <div class="capitel">01</div>
+      <div class="grego mono">A BASE</div>
+      <h4>Competência técnica</h4>
+      <p>Lógica, linguagens, arquitetura, testes e segurança — o domínio que credencia, que permite construir e que dá a base para validar o que a IA produz. Necessária, e cada vez mais automatizável.</p>
+      <div class="pedestal"></div>
+    </div>
+    <div class="plus">+</div>
+    <div class="coluna">
+      <div class="capitel">02</div>
+      <div class="grego mono">O DIFERENCIAL</div>
+      <h4>Competências humanas</h4>
+      <p>Comunicação, julgamento, colaboração, empatia e adaptação — o que a máquina não replica, o que o mercado precifica e o que converte técnica em solução que resolve o problema certo.</p>
+      <div class="pedestal"></div>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+
+  <div class="resultado-final reveal">
+    <p>Técnica que credencia + humanidade que diferencia = profissional insubstituível</p>
+  </div>
+</section>
+
+<section class="encerramento">
+  <h2>A técnica você compartilha com a máquina; a humanidade é só sua</h2>
+  <p>Quanto mais a inteligência artificial avança sobre a parte técnica, mais claro fica que o valor de um desenvolvedor de soluções não está no que ele tem em comum com a máquina, mas no que o distingue dela. Comunicar, decidir o que importa, colaborar sob pressão e assumir responsabilidade pelo resultado são as competências que nenhum modelo entrega. Elas não são o complemento da carreira moderna — são o seu núcleo.</p>
+</section>
+
+<footer>
+  <div class="fbrand">
+    <span>SISTEMA S</span><span>·</span><span>SENAI/SC</span><span>·</span><span>FIESC</span>
+  </div>
+  <div>MATERIAL DE APOIO — DESENVOLVIMENTO PROFISSIONAL · USO DIDÁTICO</div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
