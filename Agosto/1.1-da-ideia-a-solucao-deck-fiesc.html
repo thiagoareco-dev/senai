@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Da Ideia à Solução — Deck | FIESC/SENAI</title>
+<style>
+  :root{
+    --bg:#0d1210; --bg2:#131714; --panel:#171d18; --panel2:#1b231c;
+    --border:#2c3a2b; --accent:#8fd400; --accent2:#82d047; --accent-dim:#5c8f2e;
+    --text:#e8efe6; --text-dim:#a9b6a5; --text-faint:#6f7d6c;
+    --code-bg:#0a0d0a; --code-gray:#5a6b57; --code-green:#82d047;
+    --code-cyan:#63c8c0; --code-org:#d8a24a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    overflow:hidden;user-select:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 88% 10%, rgba(143,212,0,.10), transparent 42%),
+      radial-gradient(circle at 5% 92%, rgba(143,212,0,.06), transparent 44%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(143,212,0,.022) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(143,212,0,.022) 39px 40px);
+  }
+
+  /* ===== Palco 16:9 ===== */
+  .stage{
+    position:fixed;inset:0;z-index:1;display:grid;place-items:center;padding:24px;
+  }
+  .deck{
+    position:relative;width:min(96vw, calc((100vh - 96px) * 16 / 9));
+    aspect-ratio:16/9;
+    background:linear-gradient(150deg,#151b15 0%,#0e1310 62%,#0a0d0a 100%);
+    border:1.5px solid var(--accent);border-radius:24px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(143,212,0,.15), 0 30px 70px -32px rgba(0,0,0,.9);
+  }
+  .deck::after{ /* mesh de pontos no canto */
+    content:"";position:absolute;right:-70px;bottom:-70px;width:360px;height:360px;z-index:0;
+    background-image:radial-gradient(rgba(143,212,0,.5) 1.3px, transparent 1.6px);
+    background-size:15px 15px;
+    -webkit-mask-image:radial-gradient(circle at 70% 70%, #000 0%, transparent 62%);
+            mask-image:radial-gradient(circle at 70% 70%, #000 0%, transparent 62%);
+    opacity:.45;pointer-events:none;
+  }
+
+  /* ===== Slides ===== */
+  .slide{
+    position:absolute;inset:0;z-index:1;
+    padding:clamp(26px,4.2vh,54px) clamp(34px,4.6vw,64px);
+    display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;transform:translateX(40px);
+    transition:opacity .38s ease, transform .38s ease, visibility 0s .38s;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:translateX(0);transition:opacity .42s ease, transform .42s ease;}
+  .slide.prev{transform:translateX(-40px)}
+
+  /* barra topo: eyebrow + numeração */
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:clamp(10px,1.3vh,12px);
+    letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--accent);
+    border:1px solid var(--accent-dim);padding:5px 12px;border-radius:20px;background:rgba(143,212,0,.06);
+  }
+  .snum{font-size:clamp(11px,1.5vh,13px);color:var(--text-faint);font-weight:700;letter-spacing:1px}
+  .snum b{color:var(--accent)}
+
+  /* corpo do slide centralizado verticalmente */
+  .content{margin:auto 0;width:100%}
+
+  h1.title{
+    font-size:clamp(30px,6.4vh,64px);line-height:1.04;text-transform:uppercase;
+    font-weight:800;letter-spacing:.5px;color:#fff;
+  }
+  h1.title span{color:var(--accent)}
+  .lead{max-width:80%;color:var(--text-dim);font-size:clamp(15px,2.2vh,21px);margin-top:clamp(12px,2vh,22px);line-height:1.55}
+
+  .phase-title{display:flex;gap:clamp(14px,2vw,22px);align-items:center;margin-bottom:clamp(14px,2.4vh,26px)}
+  .pnum{
+    flex:none;width:clamp(48px,7vh,72px);height:clamp(48px,7vh,72px);border-radius:16px;
+    background:radial-gradient(circle at 30% 25%,rgba(143,212,0,.28),rgba(143,212,0,.05));
+    border:1.5px solid var(--accent);color:var(--accent);
+    display:grid;place-items:center;font-size:clamp(22px,4vh,34px);font-weight:800;
+  }
+  .phase-title h2{font-size:clamp(22px,3.9vh,40px);text-transform:uppercase;letter-spacing:.4px;color:#fff;line-height:1.08}
+  .phase-title p{color:var(--text-dim);font-size:clamp(13px,1.9vh,18px);margin-top:5px}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,34px);align-items:start}
+  .cols.one{grid-template-columns:1fr}
+
+  h3.k{
+    font-size:clamp(13px,1.9vh,17px);color:var(--accent);font-weight:700;letter-spacing:.4px;
+    display:flex;align-items:center;gap:8px;margin:0 0 clamp(8px,1.4vh,13px);text-transform:uppercase;
+  }
+  h3.k::before{content:"▶";font-size:.7em}
+
+  ul.list{list-style:none}
+  ul.list li{
+    position:relative;padding-left:22px;color:var(--text-dim);
+    font-size:clamp(13px,1.85vh,17px);line-height:1.5;margin-bottom:clamp(7px,1.15vh,11px);
+  }
+  ul.list li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;background:var(--accent);border-radius:2px;transform:rotate(45deg)}
+  ul.list li b{color:var(--text)}
+
+  ol.list{list-style:none;counter-reset:o}
+  ol.list li{
+    counter-increment:o;position:relative;padding-left:30px;color:var(--text-dim);
+    font-size:clamp(13px,1.85vh,17px);line-height:1.5;margin-bottom:clamp(7px,1.15vh,11px);
+  }
+  ol.list li::before{
+    content:counter(o);position:absolute;left:0;top:.05em;width:20px;height:20px;
+    background:rgba(143,212,0,.12);border:1px solid var(--accent-dim);border-radius:5px;
+    color:var(--accent);font-size:11px;font-weight:800;display:grid;place-items:center;
+  }
+  ol.list li b{color:var(--text)}
+
+  p.para{color:var(--text-dim);font-size:clamp(13px,1.95vh,18px);line-height:1.55;margin-bottom:clamp(9px,1.5vh,14px)}
+  p.para b{color:var(--text)}
+
+  .note{
+    border-left:3px solid var(--accent);background:rgba(143,212,0,.05);border-radius:0 10px 10px 0;
+    padding:clamp(10px,1.5vh,15px) clamp(14px,1.6vw,20px);margin-top:clamp(10px,1.6vh,16px);
+    color:var(--text-dim);font-size:clamp(12.5px,1.7vh,16px);line-height:1.5;
+  }
+  .note .lbl{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:clamp(9px,1.2vh,11px);letter-spacing:1.5px;display:block;margin-bottom:3px}
+  .note.warn{border-left-color:var(--code-org);background:rgba(216,162,74,.06)}
+  .note.warn .lbl{color:var(--code-org)}
+  .note b{color:var(--text)}
+
+  table{width:100%;border-collapse:collapse;font-size:clamp(11.5px,1.6vh,15px)}
+  th{background:rgba(143,212,0,.10);color:var(--accent);text-align:left;padding:clamp(6px,1vh,10px) clamp(9px,1vw,14px);text-transform:uppercase;font-size:clamp(9.5px,1.25vh,12px);letter-spacing:.8px;border-bottom:1.5px solid var(--accent-dim)}
+  td{padding:clamp(6px,1vh,10px) clamp(9px,1vw,14px);border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top}
+  tr:nth-child(even) td{background:rgba(143,212,0,.02)}
+  td b{color:var(--text)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(8px,1.3vh,12px)}
+  .chip{font-size:clamp(11px,1.55vh,14px);color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:20px;padding:5px 13px}
+  .chip b{color:var(--accent)}
+
+  .boxes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.5vw,16px);margin-top:clamp(8px,1.3vh,12px)}
+  .box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:clamp(11px,1.6vh,16px)}
+  .box h5{color:var(--accent);font-size:clamp(12px,1.7vh,15px);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+  .box p{font-size:clamp(11.5px,1.6vh,15px);color:var(--text-faint);line-height:1.45}
+
+  pre{
+    background:var(--code-bg);border:1px solid var(--border);border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;padding:clamp(12px,1.8vh,18px) clamp(14px,1.4vw,20px);
+    font-family:'JetBrains Mono','Consolas','Courier New',monospace;
+    font-size:clamp(11px,1.55vh,15px);line-height:1.6;overflow:auto;
+  }
+  pre .cmt{color:var(--code-gray)} pre .grn{color:var(--code-green)}
+  pre .cyn{color:var(--code-cyan)} pre .org{color:var(--code-org)} pre .txt{color:#c3ccc0}
+
+  /* KPI row (slides de mercado) */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,16px);margin:clamp(10px,1.8vh,18px) 0}
+  .kpi-row:has(.kpi:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:clamp(12px,2vh,20px);text-align:center;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .kpi .v{font-size:clamp(24px,4.6vh,44px);font-weight:800;color:var(--accent);line-height:1;letter-spacing:-.5px}
+  .kpi .v small{font-size:.4em;color:var(--text-dim);font-weight:700;margin-left:2px}
+  .kpi .l{font-size:clamp(10.5px,1.4vh,13px);color:var(--text-dim);margin-top:clamp(6px,1vh,10px);line-height:1.3}
+  @media(max-width:760px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+
+  /* pipeline (slide 2) */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin-top:clamp(12px,2vh,20px)}
+  .flow .step{flex:1 1 110px;min-width:104px;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:clamp(9px,1.3vh,13px)}
+  .flow .step .ph{font-size:clamp(9px,1.15vh,11px);letter-spacing:1px;text-transform:uppercase;color:var(--accent-dim);font-weight:700}
+  .flow .step .st{font-size:clamp(13px,1.8vh,16px);font-weight:700;color:var(--text);margin-top:2px}
+  .flow .step .dsc{font-size:clamp(10px,1.35vh,12.5px);color:var(--text-faint);margin-top:4px;line-height:1.25}
+  .flow .arrow{align-self:center;color:var(--accent);font-size:16px;flex:none;opacity:.7}
+
+  .toc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.1vw,12px);margin-top:clamp(12px,2vh,20px)}
+  .toc-grid .it{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:clamp(9px,1.3vh,13px)}
+  .toc-grid .it .n{flex:none;width:24px;height:24px;border-radius:7px;background:rgba(143,212,0,.12);color:var(--accent);font-weight:800;font-size:12px;display:grid;place-items:center;border:1px solid var(--accent-dim)}
+  .toc-grid .it .t{font-size:clamp(11.5px,1.55vh,14px);color:var(--text);line-height:1.3}
+  .toc-grid .it .t small{display:block;color:var(--text-faint);font-size:clamp(9.5px,1.2vh,11px);margin-top:2px}
+
+  /* ===== Zonas de clique ===== */
+  .click{position:absolute;top:0;bottom:0;width:32%;z-index:6;cursor:pointer}
+  .click.left{left:0}
+  .click.right{right:0;width:68%}
+  .click:focus{outline:none}
+
+  /* ===== Controles ===== */
+  .ctrl{
+    position:fixed;z-index:10;bottom:22px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;
+    background:rgba(13,18,16,.85);backdrop-filter:blur(8px);
+    border:1px solid var(--border);border-radius:40px;padding:8px 10px;
+  }
+  .ctrl button{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--accent-dim);
+    background:rgba(143,212,0,.1);color:var(--accent);font-size:17px;cursor:pointer;
+    display:grid;place-items:center;transition:.15s;
+  }
+  .ctrl button:hover{background:var(--accent);color:#0d1210}
+  .ctrl button:disabled{opacity:.3;cursor:not-allowed}
+  .ctrl button:disabled:hover{background:rgba(143,212,0,.1);color:var(--accent)}
+  .counter{font-size:13px;color:var(--text-dim);font-weight:700;min-width:74px;text-align:center;letter-spacing:.5px}
+  .counter b{color:var(--accent)}
+
+  /* barra de progresso */
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:11;transition:width .4s ease;box-shadow:0 0 8px rgba(143,212,0,.6)}
+
+  .hint{position:fixed;top:16px;right:20px;z-index:10;font-size:11px;color:var(--text-faint);letter-spacing:.5px}
+  .hint kbd{background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--text-dim);font-size:10px}
+
+  @media(max-width:760px){
+    .cols{grid-template-columns:1fr;gap:12px}
+    .toc-grid{grid-template-columns:repeat(2,1fr)}
+    .lead{max-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="hint">◀ ▶ clique nas laterais · <kbd>←</kbd> <kbd>→</kbd> teclado</div>
+
+<div class="stage">
+  <div class="deck" id="deck">
+
+    <!-- 0 · CAPA -->
+    <section class="slide active">
+      <div class="top"><span class="eyebrow">● Engenharia de Software · FIESC / SENAI</span><span class="snum"><b>01</b></span></div>
+      <div class="content">
+        <h1 class="title">Da Ideia à <span>Solução</span></h1>
+        <p class="lead">O ciclo completo de produção de um software — da faísca inicial da ideia até a sustentação em produção. Cada fase, seus artefatos, papéis e pontos de decisão.</p>
+        <div class="chips">
+          <span class="chip"><b>Trilha:</b> Desenvolvimento & Produto</span>
+          <span class="chip"><b>Abordagem:</b> Orientada ao produto</span>
+          <span class="chip"><b>Base:</b> Ágil + Engenharia de Requisitos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 · MAPA / PIPELINE -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Visão geral</span><span class="snum"><b>02</b></span></div>
+      <div class="content">
+        <h1 class="title" style="font-size:clamp(24px,4.6vh,42px)">O Fluxo <span>Completo</span></h1>
+        <p class="lead" style="margin-top:10px">Não é uma linha reta e engessada, mas um fluxo cíclico e iterativo: a ideia entra por uma ponta, software vivo sai pela outra — e retorna, evoluindo.</p>
+        <div class="flow">
+          <div class="step"><div class="ph">Descoberta</div><div class="st">Ideia</div><div class="dsc">Problema, valor</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Descoberta</div><div class="st">Requisitos</div><div class="dsc">O quê e por quê</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Design</div><div class="st">Protótipo</div><div class="dsc">Forma e fluxo</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Entrega</div><div class="st">MVP</div><div class="dsc">Valor mínimo</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Entrega</div><div class="st">Testes</div><div class="dsc">Qualidade</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Aceite</div><div class="st">Homologação</div><div class="dsc">Aprovação</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="ph">Operação</div><div class="st">Sustentação</div><div class="dsc">Evolução</div></div>
+        </div>
+        <div class="note"><span class="lbl">Conceito-âncora</span>Produzir software é atravessar do <b>problema</b> ao <b>produto</b> em etapas encadeadas — e voltar ao início a cada ciclo. A ordem existe; a rigidez, não.</div>
+      </div>
+    </section>
+
+    <!-- 2 · FASE 1 IDEAÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 1 · Descoberta</span><span class="snum"><b>03</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">1</div><div><h2>Ideação & Criação</h2><p>A faísca — problema, oportunidade e hipótese de valor</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Objetivos da fase</h3>
+            <ul class="list">
+              <li>Compreender o <b>problema</b> e quem o vive.</li>
+              <li>Formular a <b>hipótese de valor</b>: para quem, que dor, qual ganho.</li>
+              <li>Avaliar <b>viabilidade</b>: desejável, viável, factível.</li>
+              <li>Decidir: avançar, pivotar ou descartar cedo.</li>
+            </ul>
+            <h3 class="k">Técnicas</h3>
+            <div class="chips">
+              <span class="chip"><b>Design Thinking</b></span><span class="chip">Lean Canvas</span>
+              <span class="chip">Mapa de Empatia</span><span class="chip">5 Porquês</span><span class="chip">Matriz CSD</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Artefatos gerados</h3>
+            <div class="boxes">
+              <div class="box"><h5>Problem Statement</h5><p>Declaração única do problema central.</p></div>
+              <div class="box"><h5>Lean Canvas</h5><p>Modelo enxuto de negócio.</p></div>
+              <div class="box"><h5>Hipóteses</h5><p>Suposições a validar com critérios.</p></div>
+              <div class="box"><h5>Jornada</h5><p>Mapa da experiência do usuário.</p></div>
+            </div>
+            <div class="note"><span class="lbl">Boa prática</span>Descreva o problema em uma frase, sem citar a solução. Se já contém "app" ou "IA", você pulou a fase.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · FASE 2 REQUISITOS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 2 · Descoberta</span><span class="snum"><b>04</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">2</div><div><h2>Levantamento & Definição de Requisitos</h2><p>Traduzir a necessidade em especificações claras e testáveis</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Tipos de requisitos</h3>
+            <div class="boxes">
+              <div class="box"><h5>Funcionais</h5><p>O que o sistema faz.</p></div>
+              <div class="box"><h5>Não-funcionais</h5><p>Desempenho, segurança, escala.</p></div>
+              <div class="box"><h5>Regras de negócio</h5><p>Restrições do domínio.</p></div>
+              <div class="box"><h5>Restrições</h5><p>Legais, técnicas, prazo (LGPD).</p></div>
+            </div>
+            <h3 class="k" style="margin-top:14px">Processo</h3>
+            <ol class="list">
+              <li><b>Elicitação</b> · <b>Análise</b> · <b>Especificação</b></li>
+              <li><b>Validação</b> com stakeholders</li>
+              <li><b>Gestão</b> de mudanças e rastreabilidade</li>
+            </ol>
+          </div>
+          <div>
+            <h3 class="k">História de usuário + aceite</h3>
+<pre><span class="cmt"># História (Connextra)</span>
+<span class="txt">Como</span> <span class="cyn">cliente cadastrado</span>
+<span class="txt">quero</span> <span class="cyn">redefinir a senha por e-mail</span>
+<span class="txt">para</span> <span class="cyn">recuperar acesso sem suporte</span>
+
+<span class="cmt"># Critérios (Gherkin)</span>
+<span class="org">Dado</span>   e-mail cadastrado
+<span class="org">Quando</span> solicito redefinição
+<span class="org">Então</span>  recebo link válido por 30min
+<span class="org">E</span>      expira após o 1º uso</pre>
+            <div class="note warn"><span class="lbl">Atenção</span>Requisito sem critério de aceite não é requisito — é desejo. Sem "como saber que está pronto?", vira alvo móvel.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · FASE 3 DOCUMENTAÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 3 · Conhecimento</span><span class="snum"><b>05</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">3</div><div><h2>Documentação de Software</h2><p>O conhecimento que sobrevive às pessoas — registro vivo, não burocracia</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Tipos de documentação</h3>
+            <table>
+              <tr><th>Tipo</th><th>Conteúdo</th></tr>
+              <tr><td><b>Requisitos</b></td><td>Histórias, casos de uso, regras.</td></tr>
+              <tr><td><b>Arquitetura</b></td><td>Diagramas C4, decisões (ADRs).</td></tr>
+              <tr><td><b>Técnica / código</b></td><td>README, docstrings, padrões.</td></tr>
+              <tr><td><b>API</b></td><td>Contratos OpenAPI/Swagger.</td></tr>
+              <tr><td><b>Usuário</b></td><td>Manuais, tutoriais, FAQ.</td></tr>
+              <tr><td><b>Operacional</b></td><td>Runbook: deploy, rollback, incidentes.</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3 class="k">Decisão de arquitetura (ADR)</h3>
+<pre><span class="cmt"># ADR-007: Fila de mensagens</span>
+<span class="grn">Status:</span>   Aceito
+<span class="grn">Contexto:</span> picos derrubavam o síncrono
+<span class="grn">Decisão:</span>  fila desacopla receber e processar
+<span class="grn">Consequência:</span> +resiliência; +complexidade</pre>
+            <div class="note"><span class="lbl">Princípio</span>Documentação boa é <b>versionada junto ao código</b>, revisada como código e atualizada na mesma entrega. Docs em pasta esquecida morrem em uma semana.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · FASE 4 ESTRUTURAÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 4 · Planejamento</span><span class="snum"><b>06</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">4</div><div><h2>Estruturação do Projeto</h2><p>Transformar o "o quê" em um plano executável: escopo, times e cadência</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Elementos</h3>
+            <ul class="list">
+              <li><b>Escopo</b> — o que está dentro e o que está <b>fora</b>.</li>
+              <li><b>Backlog inicial</b> priorizado.</li>
+              <li><b>Roadmap</b> — marcos e entregas de valor.</li>
+              <li><b>Ritos & cadência</b> — sprints, dailies, revisões.</li>
+              <li><b>Definition of Ready / Done</b>.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Papéis-chave</h3>
+            <table>
+              <tr><th>Papel</th><th>Responsabilidade</th></tr>
+              <tr><td><b>Product Owner</b></td><td>Define e prioriza o valor; dono do backlog.</td></tr>
+              <tr><td><b>Scrum Master / Tech Lead</b></td><td>Remove impedimentos; protege processo.</td></tr>
+              <tr><td><b>Time de Dev</b></td><td>Constrói, testa e entrega incrementos.</td></tr>
+              <tr><td><b>QA</b></td><td>Garante critérios; previne defeitos.</td></tr>
+              <tr><td><b>UX / Design</b></td><td>Usabilidade, fluxo, experiência.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="note"><span class="lbl">Definition of Ready</span>Uma tarefa só entra na sprint quando tem valor claro, critérios escritos, dependências resolvidas e é estimável.</div>
+      </div>
+    </section>
+
+    <!-- 6 · FASE 5 ARQUITETURA -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 5 · Design técnico</span><span class="snum"><b>07</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">5</div><div><h2>Arquitetura da Solução</h2><p>As decisões estruturais difíceis de mudar depois</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Estilos arquiteturais</h3>
+            <table>
+              <tr><th>Estilo</th><th>Trade-off</th></tr>
+              <tr><td><b>Monolito</b></td><td>Simples de operar; escala em bloco.</td></tr>
+              <tr><td><b>Monolito modular</b></td><td>Bom equilíbrio; exige disciplina.</td></tr>
+              <tr><td><b>Microsserviços</b></td><td>Escala granular; alta complexidade.</td></tr>
+              <tr><td><b>Serverless</b></td><td>Elástico; acoplamento ao provedor.</td></tr>
+            </table>
+            <h3 class="k" style="margin-top:14px">Modelo C4</h3>
+            <ol class="list">
+              <li>Contexto → Contêineres → Componentes → Código</li>
+            </ol>
+          </div>
+          <div>
+            <h3 class="k">Preocupações transversais</h3>
+            <div class="chips">
+              <span class="chip"><b>Segurança</b> · LGPD</span><span class="chip"><b>Escalabilidade</b></span>
+              <span class="chip"><b>Observabilidade</b></span><span class="chip"><b>Resiliência</b></span>
+              <span class="chip"><b>Performance</b></span><span class="chip"><b>Manutenibilidade</b></span>
+            </div>
+            <div class="note warn"><span class="lbl">Armadilha</span>Não escolha microsserviços por moda. Complexidade sem necessidade de escala é dívida técnica disfarçada de modernidade. Comece simples; divida quando a dor aparecer.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · FASE 6 PROTOTIPAGEM -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 6 · Design</span><span class="snum"><b>08</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">6</div><div><h2>Prototipagem</h2><p>Errar barato e cedo: validar forma e fluxo antes de codificar</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Níveis de fidelidade</h3>
+            <table>
+              <tr><th>Nível</th><th>Uso</th></tr>
+              <tr><td><b>Baixa (lo-fi)</b></td><td>Rascunhos e wireframes; validar estrutura.</td></tr>
+              <tr><td><b>Média</b></td><td>Telas sem interatividade; alinhar layout.</td></tr>
+              <tr><td><b>Alta (hi-fi)</b></td><td>Navegável, quase real; testes de UX.</td></tr>
+            </table>
+            <h3 class="k" style="margin-top:14px">Ferramentas</h3>
+            <div class="chips">
+              <span class="chip">Figma</span><span class="chip">Balsamiq</span>
+              <span class="chip">Wireframes</span><span class="chip">Fluxogramas</span>
+            </div>
+          </div>
+          <div>
+            <p class="para">O protótipo é uma <b>representação testável</b> da solução antes de construí-la de verdade. Seu propósito é reduzir incerteza: navegação, layout, entendimento e desejabilidade com custo mínimo.</p>
+            <div class="note"><span class="lbl">Regra do protótipo</span>Protótipo é para <b>aprender</b>, não para reaproveitar como produto. Se ele "virou o sistema", você pulou a arquitetura e vai pagar depois.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · FASE 7 MVP -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 7 · Entrega</span><span class="snum"><b>09</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">7</div><div><h2>MVP — Produto Mínimo Viável</h2><p>A menor versão que entrega valor real e permite aprender</p></div></div>
+        <div class="cols">
+          <div>
+            <div class="boxes">
+              <div class="box"><h5>✔ É</h5><p>Foco no essencial que resolve a dor central, de ponta a ponta com qualidade.</p></div>
+              <div class="box"><h5>✗ Não é</h5><p>Produto quebrado, protótipo descartável ou "v1.0 com tudo".</p></div>
+            </div>
+            <p class="para" style="margin-top:12px"><b>Metáfora:</b> não é roda solta → meio carro. É <b>skate → patinete → bicicleta → carro</b>: cada versão já transporta e ensina algo.</p>
+          </div>
+          <div>
+            <h3 class="k">Ciclo Construir–Medir–Aprender</h3>
+            <ol class="list">
+              <li><b>Construir</b> o mínimo que testa a hipótese.</li>
+              <li><b>Medir</b> o comportamento real com métricas.</li>
+              <li><b>Aprender</b>: perseverar, pivotar ou descartar.</li>
+            </ol>
+            <div class="note"><span class="lbl">Métricas do MVP</span>Defina antes de lançar <b>o que</b> medir (adoção, retenção, conversão) e <b>qual número</b> valida a hipótese. Sem métrica, o MVP não ensina nada.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · FASE 8 PRIORIZAÇÃO PO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 8 · Produto</span><span class="snum"><b>10</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">8</div><div><h2>Priorização do Product Owner</h2><p>Decidir o que constrói valor primeiro — a arte de escolher</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Técnicas de priorização</h3>
+            <table>
+              <tr><th>Técnica</th><th>Como funciona</th></tr>
+              <tr><td><b>MoSCoW</b></td><td>Must / Should / Could / Won't.</td></tr>
+              <tr><td><b>Valor × Esforço</b></td><td>Matriz 2×2; ganhos rápidos primeiro.</td></tr>
+              <tr><td><b>RICE</b></td><td>Reach×Impact×Confidence ÷ Effort.</td></tr>
+              <tr><td><b>Kano</b></td><td>Básico, desempenho, encantamento.</td></tr>
+              <tr><td><b>WSJF</b></td><td>Custo do atraso ÷ tamanho.</td></tr>
+            </table>
+          </div>
+          <div>
+            <p class="para">O resultado é um <b>backlog ordenado</b>: no topo, itens prontos e de maior valor; embaixo, ideias ainda vagas. O PO refina continuamente para que o topo esteja sempre "pronto para desenvolver".</p>
+            <div class="note warn"><span class="lbl">Cuidado</span>Priorizar tudo é não priorizar nada. Se todos são "Must Have", a lista perdeu a função. Priorização exige coragem de dizer "agora não".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · FASE 9 DESENVOLVIMENTO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 9 · Construção</span><span class="snum"><b>11</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">9</div><div><h2>Desenvolvimento Orientado ao Produto</h2><p>Código guiado por valor, não por lista de tarefas</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Práticas de engenharia</h3>
+            <ul class="list">
+              <li><b>Git</b> com branches e code review.</li>
+              <li><b>CI</b> — build e testes a cada commit.</li>
+              <li><b>CD</b> — sempre pronto para liberar.</li>
+              <li><b>Testes automatizados</b> junto ao código.</li>
+              <li><b>Clean Code</b> e <b>feature flags</b>.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Fluxo de uma feature</h3>
+<pre><span class="grn">1.</span> item priorizado    <span class="cmt">DoR ✔</span>
+<span class="grn">2.</span> cria branch        <span class="cmt">feat/redefinir-senha</span>
+<span class="grn">3.</span> desenvolve + testa <span class="cmt">código + testes</span>
+<span class="grn">4.</span> abre Pull Request  <span class="cmt">CI + lint</span>
+<span class="grn">5.</span> code review        <span class="cmt">par aprova</span>
+<span class="grn">6.</span> merge              <span class="cmt">DoD ✔</span></pre>
+            <div class="note"><span class="lbl">Definition of Done</span>"Pronto" = revisado, testado, documentado, integrado e implantável — não "funciona na minha máquina".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · FASE 10 TESTES -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 10 · Qualidade</span><span class="snum"><b>12</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">10</div><div><h2>Testes & Validação da Solução</h2><p>Qualidade em camadas — do detalhe da função à experiência completa</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Pirâmide de testes</h3>
+            <table>
+              <tr><th>Nível</th><th>Valida</th><th>Volume</th></tr>
+              <tr><td><b>Unitário</b></td><td>Função isolada.</td><td>Muitos.</td></tr>
+              <tr><td><b>Integração</b></td><td>Componentes juntos.</td><td>Médio.</td></tr>
+              <tr><td><b>E2E</b></td><td>Fluxo do usuário.</td><td>Poucos.</td></tr>
+            </table>
+            <h3 class="k" style="margin-top:14px">Tipos ao longo do ciclo</h3>
+            <div class="chips">
+              <span class="chip">Funcional</span><span class="chip">Regressão</span>
+              <span class="chip">Carga / segurança</span><span class="chip">Usabilidade</span><span class="chip">Aceitação (UAT)</span>
+            </div>
+          </div>
+          <div>
+            <p class="para"><b>O "novo teste" após correções:</b> todo ajuste feito após revisão do PO ou reprovação exige retestar o caso corrigido <b>e</b> a suíte de regressão. Por isso os testes voltam mais de uma vez — a solução amadurece em ciclos.</p>
+            <div class="note"><span class="lbl">Validação ≠ Verificação</span>Verificação: "construímos certo?". Validação: "construímos a coisa certa?". Passar nos testes não garante resolver o problema real.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · FASE 11 HOMOLOGAÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 11 · Aceite</span><span class="snum"><b>13</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">11</div><div><h2>Homologação & Aprovação</h2><p>O aceite formal — quando o dono do produto diz "pode ir"</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Os ambientes do fluxo</h3>
+            <table>
+              <tr><th>Ambiente</th><th>Função</th></tr>
+              <tr><td><b>DEV</b></td><td>Time codifica e testa localmente.</td></tr>
+              <tr><td><b>Testes / QA</b></td><td>Testes da equipe de qualidade.</td></tr>
+              <tr><td><b>Homologação (HML)</b></td><td>Réplica da produção; validação do PO.</td></tr>
+              <tr><td><b>Produção (PRD)</b></td><td>Ambiente real, usuários finais.</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3 class="k">Ciclo de aprovação</h3>
+            <ol class="list">
+              <li>Time entrega o incremento em <b>homologação</b>.</li>
+              <li>PO/cliente executa os <b>testes de aceite (UAT)</b>.</li>
+              <li>Se <b>reprovado</b> → ajuste, volta ao dev e reteste.</li>
+              <li>Se <b>aprovado</b> → aceite formal para produção.</li>
+            </ol>
+            <div class="note"><span class="lbl">Aceite formal</span>A aprovação deve ser <b>rastreável</b>: quem aprovou, quando e contra quais critérios. Evita o clássico "não foi isso que eu pedi".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 · FASE 12 SUSTENTAÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Fase 12 · Operação</span><span class="snum"><b>14</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">12</div><div><h2>Produção, Sustentação & Evolução</h2><p>O software vivo — deploy, operação e melhoria contínua</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">As 4 faces da manutenção</h3>
+            <table>
+              <tr><th>Tipo</th><th>Objetivo</th></tr>
+              <tr><td><b>Corretiva</b></td><td>Corrigir defeitos em produção.</td></tr>
+              <tr><td><b>Adaptativa</b></td><td>Ajustar a mudanças de ambiente/leis.</td></tr>
+              <tr><td><b>Evolutiva</b></td><td>Melhorias e novas funcionalidades.</td></tr>
+              <tr><td><b>Preventiva</b></td><td>Reduzir dívida técnica.</td></tr>
+            </table>
+            <h3 class="k" style="margin-top:14px">Deploy seguro</h3>
+            <div class="chips">
+              <span class="chip">Blue-green</span><span class="chip">Canary</span>
+              <span class="chip">Rollback</span><span class="chip">CI/CD</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Observabilidade & SRE</h3>
+            <div class="chips">
+              <span class="chip"><b>Monitoramento</b></span><span class="chip"><b>Logs & tracing</b></span>
+              <span class="chip"><b>Alertas</b></span><span class="chip"><b>SLA / SLO</b></span><span class="chip"><b>Incidentes</b></span>
+            </div>
+            <div class="note"><span class="lbl">Conceito final</span>Da ideia à solução, e da solução de volta à ideia: dados de uso alimentam novas ideias. Não é linha reta — é uma <b>espiral</b> que sobe a cada volta, entregando valor de forma contínua.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCO 2 · MERCADO & PRÁTICA ==================== -->
+
+    <!-- 15 · DIVISOR DE SEÇÃO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Parte II · Contexto de mercado</span><span class="snum"><b>15</b></span></div>
+      <div class="content">
+        <h1 class="title" style="font-size:clamp(26px,5.2vh,52px)">Por que isso <span>importa</span></h1>
+        <p class="lead">Da faísca à sustentação: o processo existe porque o mercado pune a improvisação e recompensa a disciplina. A seguir — necessidades reais, custos, papéis, métodos e ferramentas que sustentam software de valor.</p>
+        <div class="toc-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="it"><div class="n">A</div><div class="t">Necessidades do mercado<small>O que as empresas buscam</small></div></div>
+          <div class="it"><div class="n">B</div><div class="t">Custo do erro<small>A regra dos 100×</small></div></div>
+          <div class="it"><div class="n">C</div><div class="t">Papéis & competências<small>Times de produto</small></div></div>
+          <div class="it"><div class="n">D</div><div class="t">Metodologias<small>Ágil, Scrum, Kanban</small></div></div>
+          <div class="it"><div class="n">E</div><div class="t">DevOps & CI/CD<small>Da entrega à operação</small></div></div>
+          <div class="it"><div class="n">F</div><div class="t">Ferramentas & carreira<small>Stack e próximos passos</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 · NECESSIDADES DO MERCADO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Mercado · Panorama 2026</span><span class="snum"><b>16</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Necessidades do Mercado de Software</h2><p>O que as empresas realmente precisam de quem produz software</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Forças que movem a demanda</h3>
+            <ul class="list">
+              <li>Adoção de <b>IA</b>: integração de LLMs e automação viraram expectativa, não diferencial.</li>
+              <li><b>Segurança</b> como prioridade — ameaças e conformidade (LGPD, DevSecOps).</li>
+              <li><b>Modernização de infraestrutura</b> — nuvem, contêineres, escala sob demanda.</li>
+              <li><b>Eficiência e custo</b> — fazer mais com times enxutos e otimizar gastos.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">O que o mercado pede</h3>
+            <table>
+              <tr><th>Perfil</th><th>Por quê</th></tr>
+              <tr><td><b>AI/ML Engineer</b></td><td>Modelos que automatizam e geram valor.</td></tr>
+              <tr><td><b>Data Engineer</b></td><td>Pipelines de dados escaláveis e seguros.</td></tr>
+              <tr><td><b>DevOps / SRE</b></td><td>Sistemas confiáveis e implantação contínua.</td></tr>
+              <tr><td><b>Full-Stack</b></td><td>Dono da feature de ponta a ponta.</td></tr>
+              <tr><td><b>Security Eng.</b></td><td>Proteção de sistemas e informação.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="note"><span class="lbl">Dado de mercado</span>71% dos líderes de tecnologia relatam que a <b>falta de competências</b> causou atrasos em projetos no último ano, e as áreas mais afetadas são integração de IA, segurança e engenharia de software.</div>
+      </div>
+    </section>
+
+    <!-- 17 · DEMANDA EM NÚMEROS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Mercado · Dados 2026</span><span class="snum"><b>17</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>A Demanda em Números</h2><p>O tamanho e a direção do mercado que consome software</p></div></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="v">US$ 743<small>bi</small></div><div class="l">Mercado global de engenharia de software</div></div>
+          <div class="kpi"><div class="v">+17%</div><div class="l">Crescimento de empregos projetado até 2033</div></div>
+          <div class="kpi"><div class="v">~25%</div><div class="l">Das vagas de tech já exigem IA/ML explicitamente</div></div>
+          <div class="kpi"><div class="v">62%</div><div class="l">Dos desenvolvedores já usam ferramentas de IA</div></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div>
+            <h3 class="k">Onde a demanda é mais forte</h3>
+            <div class="chips">
+              <span class="chip"><b>AI/ML</b> integração</span><span class="chip"><b>Cloud</b> · Kubernetes, Terraform</span>
+              <span class="chip"><b>Data Engineering</b></span><span class="chip"><b>Security</b></span><span class="chip"><b>Full-stack</b> · React, Node, TS, Python</span>
+            </div>
+          </div>
+          <div>
+            <div class="note warn"><span class="lbl">Tendência</span>O mercado ficou <b>seletivo</b>: recompensa especialização e capacidade de levar um produto do conceito à produção. Perfis genéricos e QA manual básico enfrentam a concorrência mais acirrada.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18 · SETORES QUE CONTRATAM -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Mercado · Setores</span><span class="snum"><b>18</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Setores que Mais Contratam</h2><p>Onde o software resolve dores de negócio de alto valor</p></div></div>
+        <div class="cols">
+          <div>
+            <table>
+              <tr><th>Setor</th><th>Necessidade típica</th></tr>
+              <tr><td><b>Fintech</b></td><td>Antifraude, crédito, pagamentos, compliance.</td></tr>
+              <tr><td><b>Healthtech</b></td><td>Prontuário, telemedicina, privacidade de dados.</td></tr>
+              <tr><td><b>E-commerce / Varejo</b></td><td>Recomendação, checkout, logística, escala.</td></tr>
+              <tr><td><b>Indústria</b></td><td>IoT, manutenção preditiva, automação.</td></tr>
+              <tr><td><b>Edtech</b></td><td>Personalização, engajamento, analytics.</td></tr>
+              <tr><td><b>Enterprise / SaaS</b></td><td>Integrações, multi-tenant, governança.</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3 class="k">O que cada setor valoriza</h3>
+            <ul class="list">
+              <li><b>Ownership ponta a ponta</b> — do conceito ao deploy.</li>
+              <li><b>Fluência em stack moderna</b> — React, Node, TypeScript, Python, nuvem.</li>
+              <li><b>Integração de IA</b> — usar APIs de LLM e pipelines.</li>
+              <li><b>Consciência de custo e segurança</b>.</li>
+            </ul>
+            <div class="note"><span class="lbl">Insight</span>A contratação cruza indústrias: a mesma base sólida de produção de software abre portas em fintech, healthtech, edtech e indústria. Domínio do <b>processo</b> é tão valorizado quanto a tecnologia.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19 · CUSTO DO ERRO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Qualidade · Economia do defeito</span><span class="snum"><b>19</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>O Custo do Erro — A Regra dos 100×</h2><p>Por que cada fase existe para reduzir incerteza cedo</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Custo de corrigir um defeito por fase</h3>
+            <table>
+              <tr><th>Fase em que é encontrado</th><th>Custo relativo</th></tr>
+              <tr><td><b>Requisitos</b></td><td>1× (baseline)</td></tr>
+              <tr><td><b>Design</b></td><td>~2×</td></tr>
+              <tr><td><b>Codificação</b></td><td>~5×</td></tr>
+              <tr><td><b>Testes</b></td><td>~10×</td></tr>
+              <tr><td><b>Produção</b></td><td>15× a 100×</td></tr>
+            </table>
+            <div class="note warn"><span class="lbl">Fonte</span>IBM Systems Sciences Institute / NIST. Cerca de <b>50%</b> dos defeitos em produção têm origem em requisitos incorretos.</div>
+          </div>
+          <div>
+            <h3 class="k">Shift Left — testar cedo</h3>
+            <p class="para">Mover a qualidade para o início do ciclo (revisão de requisitos, design e código) captura o defeito enquanto ele custa <b>1×</b> em vez de <b>100×</b>. É a razão econômica de todo o processo "da ideia à solução".</p>
+            <ul class="list">
+              <li>Defeito em requisito = mudar <b>texto</b>.</li>
+              <li>Defeito em código = mudar código + <b>retestar</b>.</li>
+              <li>Defeito em produção = corrigir + retestar + redeploy + <b>gerir incidente</b> + comunicar cliente.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20 · IMPACTO DA MÁ QUALIDADE -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Qualidade · Impacto no negócio</span><span class="snum"><b>20</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>O Impacto da Má Qualidade</h2><p>Bug não é só código quebrado — é dinheiro, confiança e reputação</p></div></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="v">US$ 2,41<small>tri</small></div><div class="l">Custo estimado da má qualidade de software nos EUA (CISQ, 2022)</div></div>
+          <div class="kpi"><div class="v">US$ 300<small>mil</small></div><div class="l">Custo médio de 1h de downtime crítico em grandes empresas</div></div>
+          <div class="kpi"><div class="v">&lt;10%</div><div class="l">Taxa de escape de defeitos considerada aceitável</div></div>
+        </div>
+        <div class="cols" style="margin-top:6px">
+          <div>
+            <h3 class="k">O custo invisível</h3>
+            <ul class="list">
+              <li><b>Receita perdida</b> e clientes que abandonam.</li>
+              <li><b>Reputação</b> danificada e churn.</li>
+              <li>Time em <b>combate a incêndios</b> em vez de criar valor.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="note"><span class="lbl">Efeito dominó</span>Um bug em produção reinicia o ciclo do SDLC, atrasa outras entregas e frequentemente gera <b>defeitos secundários</b>. Qualidade não é custo — é o que evita o maior custo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21 · PAPÉIS DO TIME -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Pessoas · Time de produto</span><span class="snum"><b>21</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Papéis de um Time de Produto</h2><p>Quem faz o quê para levar da ideia à solução</p></div></div>
+        <div class="cols">
+          <div>
+            <table>
+              <tr><th>Papel</th><th>Foco</th></tr>
+              <tr><td><b>Product Owner</b></td><td>Valor, backlog, prioridade.</td></tr>
+              <tr><td><b>Product Manager</b></td><td>Estratégia, mercado, visão.</td></tr>
+              <tr><td><b>Tech Lead</b></td><td>Decisões técnicas e qualidade.</td></tr>
+              <tr><td><b>Dev Backend</b></td><td>Lógica, dados, APIs.</td></tr>
+              <tr><td><b>Dev Frontend</b></td><td>Interface e experiência.</td></tr>
+            </table>
+          </div>
+          <div>
+            <table>
+              <tr><th>Papel</th><th>Foco</th></tr>
+              <tr><td><b>UX/UI Designer</b></td><td>Usabilidade e fluxo.</td></tr>
+              <tr><td><b>QA / Test Eng.</b></td><td>Qualidade e testes.</td></tr>
+              <tr><td><b>DevOps / SRE</b></td><td>Deploy, infra, confiabilidade.</td></tr>
+              <tr><td><b>Data Engineer</b></td><td>Pipelines e dados.</td></tr>
+              <tr><td><b>Scrum Master</b></td><td>Processo e impedimentos.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="note"><span class="lbl">Time enxuto</span>Em times pequenos, papéis se acumulam numa mesma pessoa. Por isso o mercado valoriza o perfil <b>"T-shaped"</b>: profundidade em uma área + conhecimento amplo do restante do fluxo.</div>
+      </div>
+    </section>
+
+    <!-- 22 · COMPETÊNCIAS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Pessoas · Competências</span><span class="snum"><b>22</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Competências Técnicas & Comportamentais</h2><p>O que separa quem executa tarefas de quem resolve problemas</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Hard skills em alta</h3>
+            <div class="chips">
+              <span class="chip"><b>Python</b> / SQL</span><span class="chip">JavaScript / <b>TypeScript</b></span>
+              <span class="chip">React / Node</span><span class="chip"><b>Cloud</b> AWS/GCP/Azure</span>
+              <span class="chip">Kubernetes / Terraform</span><span class="chip"><b>IA/ML</b> · APIs de LLM</span>
+              <span class="chip">CI/CD · Git</span><span class="chip">DevSecOps</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Soft skills críticas</h3>
+            <ul class="list">
+              <li><b>Pensamento analítico</b> — decompor problemas.</li>
+              <li><b>Resiliência & flexibilidade</b> — mercado que muda rápido.</li>
+              <li><b>Comunicação</b> — traduzir negócio ↔ técnica.</li>
+              <li><b>Aprendizado contínuo</b> — 39% das competências-núcleo mudarão até 2030.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note warn"><span class="lbl">Alerta de carreira</span>Estagnação é punida: 61% dos desenvolvedores sem trilha clara de evolução planejam trocar de emprego em um ano. O ativo mais valioso é a <b>capacidade de aprender</b>.</div>
+      </div>
+    </section>
+
+    <!-- 23 · METODOLOGIAS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Método · Como o trabalho flui</span><span class="snum"><b>23</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Metodologias de Desenvolvimento</h2><p>O "como" que organiza a jornada da ideia à solução</p></div></div>
+        <div class="cols">
+          <div>
+            <table>
+              <tr><th>Abordagem</th><th>Ideia central</th></tr>
+              <tr><td><b>Cascata</b></td><td>Fases sequenciais; escopo fixo. Rígido.</td></tr>
+              <tr><td><b>Ágil</b></td><td>Entregas iterativas; adaptação a mudanças.</td></tr>
+              <tr><td><b>Scrum</b></td><td>Sprints, papéis e ritos definidos.</td></tr>
+              <tr><td><b>Kanban</b></td><td>Fluxo contínuo; limite de trabalho em progresso.</td></tr>
+              <tr><td><b>Lean</b></td><td>Eliminar desperdício; maximizar valor.</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3 class="k">Manifesto Ágil — 4 valores</h3>
+            <ul class="list">
+              <li>Indivíduos e interações &gt; processos e ferramentas.</li>
+              <li>Software funcionando &gt; documentação extensa.</li>
+              <li>Colaboração com o cliente &gt; negociação de contrato.</li>
+              <li>Responder a mudanças &gt; seguir um plano.</li>
+            </ul>
+            <div class="note"><span class="lbl">Na prática</span>A maioria dos times combina <b>Scrum + Kanban</b> ("Scrumban") e adapta os ritos à sua realidade. Método é meio, não fim.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24 · SCRUM EM DETALHE -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Método · Scrum</span><span class="snum"><b>24</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Scrum na Prática</h2><p>Ritmo, papéis e artefatos de uma sprint</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Os ritos (eventos)</h3>
+            <ol class="list">
+              <li><b>Sprint Planning</b> — o que será feito no ciclo.</li>
+              <li><b>Daily</b> — alinhamento diário de 15min.</li>
+              <li><b>Sprint Review</b> — demonstração do incremento.</li>
+              <li><b>Retrospectiva</b> — como melhorar o processo.</li>
+            </ol>
+            <h3 class="k" style="margin-top:12px">Artefatos</h3>
+            <div class="chips">
+              <span class="chip"><b>Product Backlog</b></span><span class="chip"><b>Sprint Backlog</b></span><span class="chip"><b>Incremento</b></span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Papéis</h3>
+            <table>
+              <tr><th>Papel</th><th>Responsabilidade</th></tr>
+              <tr><td><b>Product Owner</b></td><td>Maximiza valor; ordena o backlog.</td></tr>
+              <tr><td><b>Scrum Master</b></td><td>Facilita e remove impedimentos.</td></tr>
+              <tr><td><b>Dev Team</b></td><td>Auto-organizado; entrega o incremento.</td></tr>
+            </table>
+            <div class="note"><span class="lbl">Cadência</span>Sprints de 1 a 4 semanas. Cada sprint entrega um <b>incremento potencialmente utilizável</b> — valor real, cedo e com frequência.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 25 · DEVOPS & CI/CD -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Entrega · DevOps</span><span class="snum"><b>25</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>DevOps & CI/CD</h2><p>Unir desenvolvimento e operação para entregar com velocidade e segurança</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">O ciclo infinito DevOps</h3>
+            <pre><span class="grn">Plan</span> → <span class="grn">Code</span> → <span class="grn">Build</span> → <span class="grn">Test</span>
+   ↓
+<span class="cyn">Release</span> → <span class="cyn">Deploy</span> → <span class="cyn">Operate</span> → <span class="cyn">Monitor</span>
+   ↓
+<span class="cmt"># feedback realimenta o Plan</span></pre>
+            <h3 class="k">Pilares (CALMS)</h3>
+            <div class="chips">
+              <span class="chip">Cultura</span><span class="chip">Automação</span><span class="chip">Lean</span><span class="chip">Medição</span><span class="chip">Compartilhamento</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Métricas DORA</h3>
+            <table>
+              <tr><th>Métrica</th><th>Mede</th></tr>
+              <tr><td><b>Deploy Frequency</b></td><td>Com que frequência libera.</td></tr>
+              <tr><td><b>Lead Time</b></td><td>Do commit ao produção.</td></tr>
+              <tr><td><b>MTTR</b></td><td>Tempo médio de recuperação.</td></tr>
+              <tr><td><b>Change Fail Rate</b></td><td>% de mudanças que falham.</td></tr>
+            </table>
+            <div class="note"><span class="lbl">Automação</span>CI/CD transforma deploy em algo <b>repetível e previsível</b>, reduzindo a chance de erro humano frágil no momento mais crítico.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26 · MÉTRICAS DE PRODUTO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Produto · Medir valor</span><span class="snum"><b>26</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Métricas de Produto</h2><p>Sem medir, não se sabe se a solução resolve o problema</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Framework AARRR (Pirata)</h3>
+            <table>
+              <tr><th>Etapa</th><th>Pergunta</th></tr>
+              <tr><td><b>Aquisição</b></td><td>Como chegam ao produto?</td></tr>
+              <tr><td><b>Ativação</b></td><td>Têm boa 1ª experiência?</td></tr>
+              <tr><td><b>Retenção</b></td><td>Voltam a usar?</td></tr>
+              <tr><td><b>Receita</b></td><td>Geram receita?</td></tr>
+              <tr><td><b>Indicação</b></td><td>Recomendam a outros?</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3 class="k">Outras métricas-chave</h3>
+            <ul class="list">
+              <li><b>NPS</b> — satisfação e lealdade do usuário.</li>
+              <li><b>Churn</b> — taxa de abandono.</li>
+              <li><b>DAU/MAU</b> — engajamento diário vs. mensal.</li>
+              <li><b>Time to Value</b> — quão rápido o usuário percebe valor.</li>
+            </ul>
+            <div class="note warn"><span class="lbl">Cuidado com vaidade</span>Métricas de vaidade (downloads, curtidas) enganam. Priorize as <b>acionáveis</b>, que informam decisões reais de produto.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 27 · SEGURANÇA -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Qualidade · Segurança</span><span class="snum"><b>27</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Segurança & Conformidade</h2><p>Prioridade de negócio — proteger dados é requisito, não extra</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Princípios essenciais</h3>
+            <ul class="list">
+              <li><b>Security by design</b> — segurança desde o início.</li>
+              <li><b>Menor privilégio</b> — acesso só ao necessário.</li>
+              <li><b>Defesa em profundidade</b> — múltiplas camadas.</li>
+              <li><b>DevSecOps</b> — segurança automatizada no pipeline.</li>
+            </ul>
+            <h3 class="k" style="margin-top:12px">Riscos comuns (OWASP)</h3>
+            <div class="chips">
+              <span class="chip">Injeção</span><span class="chip">Autenticação falha</span><span class="chip">Exposição de dados</span><span class="chip">Configuração insegura</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="k">Conformidade (Brasil)</h3>
+            <table>
+              <tr><th>Norma</th><th>O que exige</th></tr>
+              <tr><td><b>LGPD</b></td><td>Proteção de dados pessoais; consentimento.</td></tr>
+              <tr><td><b>Marco Civil</b></td><td>Direitos e deveres na internet.</td></tr>
+              <tr><td><b>ISO 27001</b></td><td>Gestão de segurança da informação.</td></tr>
+            </table>
+            <div class="note"><span class="lbl">Dado</span>53% dos executivos de tecnologia colocam <b>segurança</b> como prioridade de contratação — competência transversal a todas as fases.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 28 · IA NO DESENVOLVIMENTO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Tendência · IA</span><span class="snum"><b>28</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>IA na Produção de Software</h2><p>A força que mais transforma cada fase do ciclo em 2026</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Onde a IA já atua</h3>
+            <ul class="list">
+              <li><b>Código</b> — assistentes que sugerem e revisam.</li>
+              <li><b>Testes</b> — geração e priorização automática.</li>
+              <li><b>Requisitos</b> — apoio à análise e refinamento.</li>
+              <li><b>Operação</b> — detecção de anomalias e incidentes.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Novas competências</h3>
+            <div class="chips">
+              <span class="chip"><b>Prompt engineering</b></span><span class="chip">Integração de LLMs via API</span>
+              <span class="chip">Validar código gerado por IA</span><span class="chip">IA ética · viés</span>
+            </div>
+            <div class="note warn"><span class="lbl">Equilíbrio</span>A IA acelera, mas não substitui o julgamento: código gerado precisa ser <b>revisado, testado e validado</b>. O processo "da ideia à solução" continua sendo o guia — a IA é ferramenta dentro dele.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29 · DÍVIDA TÉCNICA -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Sustentação · Saúde do código</span><span class="snum"><b>29</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Dívida Técnica</h2><p>O atalho de hoje é a conta (com juros) de amanhã</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">O que é</h3>
+            <p class="para">Dívida técnica é o custo futuro de escolhas rápidas ou imperfeitas feitas hoje — como um empréstimo: útil no curto prazo, caro se não for pago.</p>
+            <h3 class="k">De onde vem</h3>
+            <ul class="list">
+              <li>Prazos apertados e atalhos conscientes.</li>
+              <li>Falta de testes ou documentação.</li>
+              <li>Requisitos que mudaram e código que não acompanhou.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Como gerenciar</h3>
+            <ul class="list">
+              <li><b>Tornar visível</b> — registrar no backlog.</li>
+              <li><b>Reservar capacidade</b> por sprint para refatorar.</li>
+              <li><b>Medir</b> — cobertura de testes, complexidade, code smells.</li>
+              <li><b>Manutenção preventiva</b> contínua.</li>
+            </ul>
+            <div class="note"><span class="lbl">Regra</span>Dívida técnica não paga <b>trava a evolução</b>: cada nova feature fica mais lenta e arriscada. Sustentação saudável a mantém sob controle.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30 · FERRAMENTAS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Ferramentas · Ecossistema</span><span class="snum"><b>30</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Ferramentas por Fase</h2><p>O ferramental que sustenta a jornada da ideia à solução</p></div></div>
+        <div class="cols">
+          <div>
+            <table>
+              <tr><th>Fase</th><th>Ferramentas</th></tr>
+              <tr><td><b>Ideação</b></td><td>Miro, FigJam, Notion.</td></tr>
+              <tr><td><b>Requisitos</b></td><td>Jira, Azure DevOps, Confluence.</td></tr>
+              <tr><td><b>Design</b></td><td>Figma, Adobe XD.</td></tr>
+              <tr><td><b>Código</b></td><td>VS Code, Git, GitHub/GitLab.</td></tr>
+            </table>
+          </div>
+          <div>
+            <table>
+              <tr><th>Fase</th><th>Ferramentas</th></tr>
+              <tr><td><b>CI/CD</b></td><td>GitHub Actions, Jenkins, GitLab CI.</td></tr>
+              <tr><td><b>Testes</b></td><td>Jest, Cypress, Selenium, Playwright.</td></tr>
+              <tr><td><b>Infra</b></td><td>Docker, Kubernetes, Terraform.</td></tr>
+              <tr><td><b>Observabilidade</b></td><td>Grafana, Prometheus, Datadog.</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="note"><span class="lbl">Princípio</span>Ferramenta não substitui método. Escolha o mínimo que resolve, integre bem o fluxo e evite "colecionar" ferramentas que ninguém domina.</div>
+      </div>
+    </section>
+
+    <!-- 31 · CHECKLIST / BOAS PRÁTICAS -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Síntese · Boas práticas</span><span class="snum"><b>31</b></span></div>
+      <div class="content">
+        <div class="phase-title"><div class="pnum">◆</div><div><h2>Boas Práticas do Ciclo Completo</h2><p>O que separa projetos saudáveis dos que naufragam</p></div></div>
+        <div class="cols">
+          <div>
+            <h3 class="k">Faça</h3>
+            <ul class="list">
+              <li>Entender o <b>problema</b> antes da solução.</li>
+              <li>Escrever <b>critérios de aceite</b> em todo requisito.</li>
+              <li>Testar <b>cedo</b> (shift left) e automatizar.</li>
+              <li>Entregar <b>valor incremental</b> com MVP.</li>
+              <li>Documentar decisões (<b>ADRs</b>) junto ao código.</li>
+              <li>Medir produto e operação com métricas reais.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Evite</h3>
+            <ul class="list">
+              <li>Apaixonar-se pela solução cedo demais.</li>
+              <li>"Big bang" — construir tudo antes de validar.</li>
+              <li>Priorizar tudo como "Must Have".</li>
+              <li>Ignorar dívida técnica e segurança.</li>
+              <li>Confundir "funciona na minha máquina" com pronto.</li>
+              <li>Documentação que ninguém mantém.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note"><span class="lbl">Fio condutor</span>Cada fase existe para <b>reduzir incerteza</b> e <b>aumentar valor</b> — nessa ordem. Disciplina no processo é o que transforma ideia em software confiável.</div>
+      </div>
+    </section>
+
+    <!-- 32 · ENCERRAMENTO -->
+    <section class="slide">
+      <div class="top"><span class="eyebrow">Encerramento</span><span class="snum"><b>32</b></span></div>
+      <div class="content">
+        <h1 class="title" style="font-size:clamp(26px,5.2vh,52px)">Da ideia à solução —<br>e de volta à <span>ideia</span></h1>
+        <p class="lead">Produzir software é uma <b>espiral</b> que sobe a cada volta: descoberta, entrega, operação e aprendizado alimentando a próxima ideia. O mercado recompensa quem domina esse fluxo por inteiro — não apenas quem escreve código.</p>
+        <div class="cols" style="margin-top:8px">
+          <div>
+            <h3 class="k">Leve com você</h3>
+            <ul class="list">
+              <li>O <b>problema</b> guia tudo; a tecnologia serve a ele.</li>
+              <li>Errar <b>barato e cedo</b> é a maior economia.</li>
+              <li>Valor entregue &gt; funcionalidades acumuladas.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="k">Próximos passos</h3>
+            <div class="chips">
+              <span class="chip">Praticar em projeto real</span><span class="chip">Portfólio ponta a ponta</span>
+              <span class="chip">Especializar em uma área</span><span class="chip">Aprender continuamente</span>
+            </div>
+            <div class="note"><span class="lbl">FIESC / SENAI</span>Engenharia de Software · Da Ideia à Solução. Material de apoio — 32 slides.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- zonas de clique -->
+    <div class="click left"  id="clickPrev" title="Anterior"></div>
+    <div class="click right" id="clickNext" title="Próximo"></div>
+  </div>
+</div>
+
+<!-- controles -->
+<div class="ctrl">
+  <button id="btnFirst" title="Início">«</button>
+  <button id="btnPrev" title="Anterior">‹</button>
+  <span class="counter"><b id="cur">1</b> / <span id="tot">32</span></span>
+  <button id="btnNext" title="Próximo">›</button>
+  <button id="btnLast" title="Fim">»</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let i = 0;
+  const cur = document.getElementById('cur');
+  const progress = document.getElementById('progress');
+  document.getElementById('tot').textContent = total;
+
+  function render(next){
+    const clamped = Math.max(0, Math.min(total-1, next));
+    slides.forEach((s,idx)=>{
+      s.classList.remove('active','prev');
+      if(idx===clamped) s.classList.add('active');
+      else if(idx<clamped) s.classList.add('prev');
+    });
+    i = clamped;
+    cur.textContent = i+1;
+    progress.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('btnPrev').disabled = i===0;
+    document.getElementById('btnFirst').disabled = i===0;
+    document.getElementById('btnNext').disabled = i===total-1;
+    document.getElementById('btnLast').disabled = i===total-1;
+  }
+  const go = n => render(n);
+  const nextS = () => render(i+1);
+  const prevS = () => render(i-1);
+
+  document.getElementById('clickNext').addEventListener('click', nextS);
+  document.getElementById('clickPrev').addEventListener('click', prevS);
+  document.getElementById('btnNext').addEventListener('click', nextS);
+  document.getElementById('btnPrev').addEventListener('click', prevS);
+  document.getElementById('btnFirst').addEventListener('click', ()=>go(0));
+  document.getElementById('btnLast').addEventListener('click', ()=>go(total-1));
+
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();nextS();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prevS();}
+    else if(e.key==='Home'){go(0);}
+    else if(e.key==='End'){go(total-1);}
+  });
+
+  // swipe em touch
+  let x0=null;
+  document.getElementById('deck').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  document.getElementById('deck').addEventListener('touchend',e=>{
+    if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>45){dx<0?nextS():prevS();}x0=null;
+  },{passive:true});
+
+  render(0);
+</script>
+</body>
+</html>

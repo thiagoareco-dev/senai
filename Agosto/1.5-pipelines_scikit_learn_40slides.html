@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipelines no Scikit-learn — FIESC SENAI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg-dark: #0a1f14;
+  --bg-slide: #0d2818;
+  --bg-card: #122e1f;
+  --bg-code: #091a10;
+  --green-primary: #00c853;
+  --green-light: #69f0ae;
+  --green-muted: #2e7d52;
+  --green-accent: #b9f6ca;
+  --text-primary: #e8f5e9;
+  --text-secondary: #a5d6a7;
+  --text-muted: #66bb6a;
+  --orange-warn: #ff9800;
+  --red-danger: #ef5350;
+  --blue-info: #42a5f5;
+  --purple-accent: #ce93d8;
+  --yellow-highlight: #fdd835;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text-primary);
+}
+
+.presentation {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide {
+  min-width: 100vw;
+  height: 100vh;
+  padding: 40px 60px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+  background: var(--bg-slide);
+}
+
+.slide::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--green-primary), var(--green-light), var(--green-primary));
+}
+
+.slide-number {
+  position: absolute;
+  top: 16px;
+  right: 30px;
+  font-size: 13px;
+  color: var(--green-muted);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green-primary);
+  background: rgba(0,200,83,0.1);
+  border: 1px solid rgba(0,200,83,0.3);
+  padding: 4px 14px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.slide h1 {
+  font-size: clamp(26px, 3.5vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--green-light);
+  margin-bottom: 8px;
+  line-height: 1.15;
+}
+
+.slide h2 {
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 700;
+  color: var(--green-accent);
+  margin: 18px 0 10px;
+}
+
+.slide h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 14px 0 8px;
+}
+
+.subtitle {
+  font-size: clamp(15px, 1.8vw, 19px);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 900px;
+  margin-bottom: 20px;
+}
+
+.content { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid rgba(0,200,83,0.15);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.card-highlight {
+  background: rgba(0,200,83,0.06);
+  border: 1px solid rgba(0,200,83,0.3);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.card h3 { margin-top: 0; }
+
+.card p, .content p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+code, .code-block {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+code {
+  background: rgba(0,200,83,0.1);
+  color: var(--green-light);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.code-block {
+  background: var(--bg-code);
+  border: 1px solid rgba(0,200,83,0.12);
+  border-radius: 8px;
+  padding: 18px 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: auto;
+  color: var(--text-secondary);
+}
+
+.code-block .kw { color: var(--purple-accent); }
+.code-block .fn { color: var(--blue-info); }
+.code-block .str { color: var(--green-light); }
+.code-block .comment { color: #5a7a5a; font-style: italic; }
+.code-block .num { color: var(--orange-warn); }
+.code-block .cls { color: var(--yellow-highlight); }
+
+.icon-box {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.icon-green { background: rgba(0,200,83,0.15); }
+.icon-orange { background: rgba(255,152,0,0.15); }
+.icon-blue { background: rgba(66,165,245,0.15); }
+.icon-red { background: rgba(239,83,80,0.15); }
+.icon-purple { background: rgba(206,147,216,0.15); }
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.flow-step {
+  background: var(--bg-card);
+  border: 1px solid rgba(0,200,83,0.2);
+  border-radius: 8px;
+  padding: 12px 18px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green-light);
+}
+
+.flow-step small {
+  display: block;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.arrow { color: var(--green-primary); font-size: 22px; }
+
+.warning-box {
+  background: rgba(255,152,0,0.08);
+  border-left: 3px solid var(--orange-warn);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.danger-box {
+  background: rgba(239,83,80,0.08);
+  border-left: 3px solid var(--red-danger);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.tip-box {
+  background: rgba(0,200,83,0.06);
+  border-left: 3px solid var(--green-primary);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(0,200,83,0.15);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  background: rgba(0,200,83,0.12);
+  color: var(--green-light);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(0,200,83,0.08);
+  color: var(--text-secondary);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.tag-green { background: rgba(0,200,83,0.15); color: var(--green-light); }
+.tag-orange { background: rgba(255,152,0,0.15); color: var(--orange-warn); }
+.tag-blue { background: rgba(66,165,245,0.15); color: var(--blue-info); }
+.tag-red { background: rgba(239,83,80,0.15); color: var(--red-danger); }
+.tag-purple { background: rgba(206,147,216,0.15); color: var(--purple-accent); }
+
+ul.check-list {
+  list-style: none;
+  padding: 0;
+}
+
+ul.check-list li {
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+ul.check-list li::before {
+  content: '✓';
+  color: var(--green-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.footer {
+  position: absolute;
+  bottom: 16px;
+  right: 30px;
+  font-size: 12px;
+  color: var(--green-muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* NAV */
+.nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: rgba(10,31,20,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(0,200,83,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 100;
+}
+
+.nav-btn {
+  background: var(--bg-card);
+  border: 1px solid rgba(0,200,83,0.25);
+  color: var(--green-light);
+  padding: 8px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+
+.nav-btn:hover { background: rgba(0,200,83,0.15); border-color: var(--green-primary); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--green-primary);
+  z-index: 200;
+  transition: width 0.4s ease;
+  box-shadow: 0 0 10px var(--green-primary);
+}
+
+.slide-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  min-width: 70px;
+  text-align: center;
+}
+
+.diagram-box {
+  background: var(--bg-code);
+  border: 1px solid rgba(0,200,83,0.12);
+  border-radius: 10px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pill-green { background: rgba(0,200,83,0.15); color: var(--green-light); border: 1px solid rgba(0,200,83,0.3); }
+.pill-blue { background: rgba(66,165,245,0.15); color: var(--blue-info); border: 1px solid rgba(66,165,245,0.3); }
+.pill-orange { background: rgba(255,152,0,0.15); color: var(--orange-warn); border: 1px solid rgba(255,152,0,0.3); }
+.pill-purple { background: rgba(206,147,216,0.15); color: var(--purple-accent); border: 1px solid rgba(206,147,216,0.3); }
+
+@media (max-width: 768px) {
+  .slide { padding: 24px 20px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .flow-arrow { flex-direction: column; }
+  .arrow { transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="presentation" id="presentation">
+
+<!-- ========== SLIDE 1 ========== -->
+<div class="slide">
+  <span class="slide-number">01 / 40</span>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px">
+    <span class="badge">FIESC &bull; SENAI</span>
+    <h1 style="font-size:clamp(32px,5vw,56px)">Pipelines no Scikit-learn</h1>
+    <p class="subtitle" style="text-align:center;max-width:700px">Pré-processamento &amp; Modelagem — Construção de workflows robustos, reproduzíveis e livres de vazamento de dados em projetos de Data Science.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px">
+      <span class="pill pill-green">🧩 Encapsulamento</span>
+      <span class="pill pill-blue">🔒 Anti-Leakage</span>
+      <span class="pill pill-orange">⚡ Produção</span>
+      <span class="pill pill-purple">🔬 40 Slides</span>
+    </div>
+    <p style="margin-top:30px;font-size:13px;color:var(--text-muted)">Use ← → ou clique nos botões para navegar</p>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 2 ========== -->
+<div class="slide">
+  <span class="slide-number">02 / 40</span>
+  <span class="badge">Agenda</span>
+  <h1>Agenda do Treinamento</h1>
+  <p class="subtitle">Quatro módulos progressivos: dos fundamentos até a entrega em produção.</p>
+  <div class="grid-2" style="flex:1">
+    <div class="card">
+      <div class="icon-box icon-green">1</div>
+      <h3>Fundamentos</h3>
+      <p>O que são Pipelines, arquitetura interna e como evitar Data Leakage de forma garantida na fase de treino.</p>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-blue">2</div>
+      <h3>ColumnTransformer</h3>
+      <p>Tratamento paralelo de dados mistos (numéricos e categóricos) com transformações customizadas por coluna.</p>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-orange">3</div>
+      <h3>Otimização</h3>
+      <p>Ajuste fino simultâneo com GridSearchCV, uso de cache, FeatureUnion e a nova API set_output do Pandas.</p>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-purple">4</div>
+      <h3>MLOps e Deploy</h3>
+      <p>Custom Transformers, persistência com Joblib e execução do pipeline completo em produção sem re-treino.</p>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 3 ========== -->
+<div class="slide">
+  <span class="slide-number">03 / 40</span>
+  <span class="badge">Módulo 1 — Fundamentos</span>
+  <h1>O que são Pipelines em ML?</h1>
+  <p class="subtitle">Um Pipeline no Scikit-learn é um objeto que encadeia múltiplos estimadores em sequência, unificando todo o fluxo de trabalho de Machine Learning.</p>
+  <div class="content">
+    <div class="grid-3">
+      <div class="card-highlight">
+        <div class="icon-box icon-green">🧩</div>
+        <h3>Encapsulamento</h3>
+        <p>Transforma um workflow complexo com múltiplos passos em um único objeto manipulável, facilitando reprodutibilidade.</p>
+      </div>
+      <div class="card-highlight">
+        <div class="icon-box icon-blue">🔒</div>
+        <h3>Prevenção de Leakage</h3>
+        <p>Garante que estatísticas sejam isoladas do treino durante a validação cruzada, evitando contaminação.</p>
+      </div>
+      <div class="card-highlight">
+        <div class="icon-box icon-orange">🚀</div>
+        <h3>Código Limpo</h3>
+        <p>Simplifica a transição de protótipo para produção. Um único <code>.predict()</code> faz tudo.</p>
+      </div>
+    </div>
+    <div class="tip-box">
+      💡 <strong>Analogia:</strong> Pense no Pipeline como uma linha de montagem — cada estação faz uma operação e passa o resultado adiante. Nenhuma estação "espia" o produto final.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 4 ========== -->
+<div class="slide">
+  <span class="slide-number">04 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Estimador vs Transformador</h1>
+  <p class="subtitle">Antes de entender Pipelines, é vital distinguir os dois blocos fundamentais do Scikit-learn.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--blue-info)">Transformador</h3>
+      <p>Possui os métodos <code>fit()</code> e <code>transform()</code>. Aprende parâmetros no fit e aplica transformação no transform.</p>
+      <div style="margin-top:12px">
+        <span class="tag tag-blue">StandardScaler</span>
+        <span class="tag tag-blue">OneHotEncoder</span>
+        <span class="tag tag-blue">SimpleImputer</span>
+        <span class="tag tag-blue">PCA</span>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment"># Aprende média e desvio</span>
+scaler.<span class="fn">fit</span>(X_train)
+<span class="comment"># Aplica a transformação</span>
+X_scaled = scaler.<span class="fn">transform</span>(X_test)
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--orange-warn)">Estimador (Modelo)</h3>
+      <p>Possui <code>fit()</code> e <code>predict()</code> (ou <code>predict_proba()</code>). Aprende padrões e gera previsões sobre novos dados.</p>
+      <div style="margin-top:12px">
+        <span class="tag tag-orange">LogisticRegression</span>
+        <span class="tag tag-orange">RandomForest</span>
+        <span class="tag tag-orange">XGBClassifier</span>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment"># Aprende os padrões</span>
+model.<span class="fn">fit</span>(X_train, y_train)
+<span class="comment"># Gera previsões</span>
+preds = model.<span class="fn">predict</span>(X_test)
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 5 ========== -->
+<div class="slide">
+  <span class="slide-number">05 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>A Anatomia de um Pipeline</h1>
+  <p class="subtitle">Internamente, um Pipeline mantém uma lista ordenada de tuplas <code>(nome, estimador)</code>.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--blue-info)">Passos Intermediários (1 até N-1)</h3>
+      <ul class="check-list">
+        <li>Devem ser obrigatoriamente <strong>Transformadores</strong></li>
+        <li>Exigem <code>fit()</code> e <code>transform()</code></li>
+        <li>Exemplos: StandardScaler, OneHotEncoder, SimpleImputer</li>
+        <li>São executados em cascata sequencial</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--orange-warn)">Passo Final (Último)</h3>
+      <ul class="check-list">
+        <li>Pode ser Transformador <strong>ou</strong> Estimador</li>
+        <li>Se Estimador: exige <code>fit()</code> e <code>predict()</code></li>
+        <li>Exemplos: LogisticRegression, XGBClassifier</li>
+        <li>Recebe a saída transformada dos passos anteriores</li>
+      </ul>
+    </div>
+  </div>
+  <div class="diagram-box">
+    <div class="flow-step">SimpleImputer<small>Passo 1</small></div>
+    <span class="arrow">→</span>
+    <div class="flow-step">StandardScaler<small>Passo 2</small></div>
+    <span class="arrow">→</span>
+    <div class="flow-step">PCA<small>Passo 3</small></div>
+    <span class="arrow">→</span>
+    <div class="flow-step" style="border-color:var(--orange-warn)">RandomForest<small>Passo Final</small></div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 6 ========== -->
+<div class="slide">
+  <span class="slide-number">06 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Fluxo Interno: <code>fit()</code></h1>
+  <p class="subtitle">Quando chamamos <code>pipeline.fit(X_train, y_train)</code>, o que acontece internamente passo a passo?</p>
+  <div class="content">
+    <div class="diagram-box" style="flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="pill pill-green">X_train</span>
+        <span class="arrow">→</span>
+        <div class="flow-step">Passo 1<small>fit_transform(X)</small></div>
+        <span class="arrow">→</span>
+        <div class="flow-step">Passo 2<small>fit_transform(X')</small></div>
+        <span class="arrow">→</span>
+        <div class="flow-step" style="border-color:var(--orange-warn)">Modelo<small>fit(X'', y)</small></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Passo 1</h3>
+        <p>Chama <code>fit_transform()</code> em X_train. Aprende parâmetros E transforma os dados, passando adiante.</p>
+      </div>
+      <div class="card">
+        <h3>Passo 2</h3>
+        <p>Recebe a saída do Passo 1 e também executa <code>fit_transform()</code>, encadeando as transformações.</p>
+      </div>
+      <div class="card">
+        <h3>Modelo Final</h3>
+        <p>Recebe X já transformado por todos os passos e executa <code>fit(X_transf, y_train)</code> para aprender.</p>
+      </div>
+    </div>
+    <div class="tip-box">
+      💡 Cada passo intermediário usa <code>fit_transform()</code> (otimizado) ao invés de chamar fit() e transform() separadamente.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 7 ========== -->
+<div class="slide">
+  <span class="slide-number">07 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Fluxo Interno: <code>predict()</code></h1>
+  <p class="subtitle">Na predição, o pipeline NÃO re-aprende nada — apenas aplica as transformações já aprendidas.</p>
+  <div class="content">
+    <div class="diagram-box" style="flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="pill pill-blue">X_test</span>
+        <span class="arrow">→</span>
+        <div class="flow-step">Passo 1<small>transform(X) apenas!</small></div>
+        <span class="arrow">→</span>
+        <div class="flow-step">Passo 2<small>transform(X') apenas!</small></div>
+        <span class="arrow">→</span>
+        <div class="flow-step" style="border-color:var(--orange-warn)">Modelo<small>predict(X'')</small></div>
+        <span class="arrow">→</span>
+        <span class="pill pill-orange">ŷ</span>
+      </div>
+    </div>
+    <div class="warning-box">
+      ⚠️ <strong>Diferença crucial:</strong> No predict, os passos intermediários usam apenas <code>transform()</code> — nunca <code>fit()</code>. As estatísticas (média, desvio, etc.) vêm do treino. Isso é exatamente o que previne Data Leakage.
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="card">
+        <h3>Durante fit()</h3>
+        <p>Intermediários: <code>fit_transform()</code><br>Final: <code>fit()</code></p>
+      </div>
+      <div class="card">
+        <h3>Durante predict()</h3>
+        <p>Intermediários: <code>transform()</code><br>Final: <code>predict()</code></p>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 8 ========== -->
+<div class="slide">
+  <span class="slide-number">08 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>O Perigo do Data Leakage</h1>
+  <p class="subtitle">Data Leakage ocorre quando informações do conjunto de teste "vazam" para o treinamento, gerando métricas falsamente otimistas.</p>
+  <div class="grid-2">
+    <div class="card" style="border-color:var(--red-danger)">
+      <h3 style="color:var(--red-danger)">❌ Código INCORRETO</h3>
+      <div class="code-block">
+scaler = <span class="cls">StandardScaler</span>()
+<span class="comment"># ERRO: fit no dataset inteiro!</span>
+X_scaled = scaler.<span class="fn">fit_transform</span>(X)
+X_tr, X_te, y_tr, y_te = <span class="fn">train_test_split</span>(
+    X_scaled, y, test_size=<span class="num">0.2</span>
+)
+      </div>
+      <p style="margin-top:10px;color:var(--red-danger)">A média e desvio padrão incluem dados de teste!</p>
+    </div>
+    <div class="card" style="border-color:var(--green-primary)">
+      <h3 style="color:var(--green-primary)">✅ Código CORRETO (Pipeline)</h3>
+      <div class="code-block">
+X_tr, X_te, y_tr, y_te = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="num">0.2</span>
+)
+pipe = <span class="cls">Pipeline</span>([...])
+<span class="comment"># fit só no treino!</span>
+pipe.<span class="fn">fit</span>(X_tr, y_tr)
+pipe.<span class="fn">predict</span>(X_te)
+      </div>
+      <p style="margin-top:10px;color:var(--green-primary)">Estatísticas aprendidas apenas no treino!</p>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 9 ========== -->
+<div class="slide">
+  <span class="slide-number">09 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Por que o Leakage é Sutil?</h1>
+  <p class="subtitle">O modelo não "sabe" diretamente os dados de teste — mas as estatísticas que usa estão contaminadas.</p>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Cenário Real</h3>
+        <p>Imagine que você tem 1000 amostras. O StandardScaler calcula μ e σ usando todas as 1000. Depois, ao dividir treino/teste, o scaler no treino "lembra" informações dos 200 pontos de teste.</p>
+        <p style="margin-top:10px">Resultado: acurácia de validação <strong>3-5% acima</strong> da realidade. Em produção, o modelo decepciona.</p>
+      </div>
+      <div class="card">
+        <h3>Onde Mais Ocorre?</h3>
+        <ul class="check-list">
+          <li>Imputação de missing values com média/mediana global</li>
+          <li>Feature selection usando correlação no dataset inteiro</li>
+          <li>Normalização Min-Max antes da divisão</li>
+          <li>Oversampling (SMOTE) antes do split</li>
+          <li>Target encoding sem fold-based approach</li>
+        </ul>
+      </div>
+    </div>
+    <div class="danger-box">
+      🚨 <strong>Regra de Ouro:</strong> Qualquer operação que compute estatísticas a partir dos dados deve ser feita DENTRO do pipeline, DEPOIS do train_test_split.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 10 ========== -->
+<div class="slide">
+  <span class="slide-number">10 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Criando um Pipeline Simples</h1>
+  <p class="subtitle">A construção direta importa a classe <code>Pipeline</code> do módulo <code>sklearn.pipeline</code>.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="cls">Pipeline</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="cls">StandardScaler</span>
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> <span class="cls">LogisticRegression</span>
+
+<span class="comment"># Lista de tuplas: (nome, estimador)</span>
+pipeline_simples = <span class="cls">Pipeline</span>([
+    (<span class="str">'escalador'</span>, <span class="cls">StandardScaler</span>()),
+    (<span class="str">'modelo'</span>,    <span class="cls">LogisticRegression</span>(random_state=<span class="num">42</span>))
+])
+
+<span class="comment"># Treino completo em uma única linha</span>
+pipeline_simples.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="comment"># Predição sem complicações</span>
+previsoes = pipeline_simples.<span class="fn">predict</span>(X_test)
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="tip-box">
+        💡 O <strong>nome</strong> de cada passo é uma string livre usada para referenciar parâmetros (importante no GridSearchCV).
+      </div>
+      <div class="tip-box">
+        💡 A ordem das tuplas define a sequência de execução — o último passo é sempre o modelo final.
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 11 ========== -->
+<div class="slide">
+  <span class="slide-number">11 / 40</span>
+  <span class="badge">Fundamentos</span>
+  <h1>Acessando Componentes</h1>
+  <p class="subtitle">Após o <code>fit()</code>, é fácil inspecionar e extrair atributos aprendidos por cada etapa do pipeline.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="comment"># Acesso via dicionário named_steps</span>
+scaler = pipeline_simples.<span class="fn">named_steps</span>[<span class="str">'escalador'</span>]
+print(scaler.mean_)    <span class="comment"># Médias aprendidas</span>
+print(scaler.scale_)   <span class="comment"># Desvios padrão</span>
+
+<span class="comment"># Acesso aos coeficientes do modelo</span>
+modelo = pipeline_simples.<span class="fn">named_steps</span>[<span class="str">'modelo'</span>]
+print(modelo.coef_)    <span class="comment"># Pesos do modelo</span>
+
+<span class="comment"># Atalho por indexação direta</span>
+pipeline_simples[<span class="num">0</span>]         <span class="comment"># Primeiro passo (scaler)</span>
+pipeline_simples[<span class="str">'modelo'</span>]  <span class="comment"># Acesso por nome</span>
+pipeline_simples[:<span class="num">-1</span>]       <span class="comment"># Sub-pipeline sem modelo</span>
+    </div>
+    <div class="tip-box">
+      💡 <strong>Depuração:</strong> O atributo <code>named_steps</code> é essencial para depurar parâmetros aprendidos sem precisar desmembrar a estrutura do pipeline.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 12 ========== -->
+<div class="slide">
+  <span class="slide-number">12 / 40</span>
+  <span class="badge">Módulo 2 — ColumnTransformer</span>
+  <h1>Lidando com Dados Mistos</h1>
+  <p class="subtitle">No mundo real, 90%+ dos datasets possuem colunas de tipos diferentes que requerem tratamentos distintos.</p>
+  <div class="grid-2">
+    <div class="card">
+      <div class="icon-box icon-blue">🔢</div>
+      <h3>Variáveis Numéricas</h3>
+      <p>Exemplos: idade, renda, altura, temperatura</p>
+      <p style="margin-top:8px">Requerem:</p>
+      <ul class="check-list">
+        <li>Imputação de valores faltantes (mediana)</li>
+        <li>Escalonamento (StandardScaler ou MinMaxScaler)</li>
+        <li>Detecção de outliers</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-purple">🏷️</div>
+      <h3>Variáveis Categóricas</h3>
+      <p>Exemplos: cidade, escolaridade, gênero, cargo</p>
+      <p style="margin-top:8px">Requerem:</p>
+      <ul class="check-list">
+        <li>Imputação de valores faltantes (moda)</li>
+        <li>Codificação (One-Hot, Ordinal, Target)</li>
+        <li>Tratamento de categorias raras</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip-box" style="margin-top:8px">
+    💡 <strong>A Solução:</strong> O <code>ColumnTransformer</code> permite processar cada grupo de colunas com transformações paralelas e independentes!
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 13 ========== -->
+<div class="slide">
+  <span class="slide-number">13 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>Estrutura do ColumnTransformer</h1>
+  <p class="subtitle">Recebe uma lista de tuplas com 3 elementos obrigatórios por especificação.</p>
+  <div class="content">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Tipo</th><th>Descrição</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Nome</strong></td><td><code>string</code></td><td>Identificador único (ex: 'num', 'cat') — usado para referenciar parâmetros no GridSearchCV</td></tr>
+          <tr><td><strong>2. Transformador</strong></td><td><code>object</code></td><td>Instância de estimador ou sub-pipeline inteiro (ex: Pipeline([...]))</td></tr>
+          <tr><td><strong>3. Colunas</strong></td><td><code>list / selector</code></td><td>Nomes de colunas do Pandas, índices ou seletores como <code>make_column_selector</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-block">
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> <span class="cls">ColumnTransformer</span>
+
+preprocessador = <span class="cls">ColumnTransformer</span>([
+    (<span class="str">'num'</span>, pipeline_numerico,    [<span class="str">'idade'</span>, <span class="str">'renda'</span>]),
+    (<span class="str">'cat'</span>, pipeline_categorico, [<span class="str">'cidade'</span>, <span class="str">'genero'</span>])
+])
+    </div>
+    <div class="warning-box">
+      ⚠️ <strong>Dica de Ouro:</strong> Sempre defina <code>handle_unknown='ignore'</code> no OneHotEncoder para evitar erros com categorias inéditas nos dados de teste.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 14 ========== -->
+<div class="slide">
+  <span class="slide-number">14 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>Sub-Pipelines por Tipo de Dado</h1>
+  <p class="subtitle">Cada "braço" do ColumnTransformer pode ser um Pipeline completo com múltiplos passos encadeados.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--blue-info)">Pipeline Numérico</h3>
+      <div class="code-block">
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> <span class="cls">SimpleImputer</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="cls">StandardScaler</span>
+
+transf_num = <span class="cls">Pipeline</span>([
+  (<span class="str">'imputer'</span>, <span class="cls">SimpleImputer</span>(
+      strategy=<span class="str">'median'</span>)),
+  (<span class="str">'scaler'</span>, <span class="cls">StandardScaler</span>())
+])
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--purple-accent)">Pipeline Categórico</h3>
+      <div class="code-block">
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="cls">OneHotEncoder</span>
+
+transf_cat = <span class="cls">Pipeline</span>([
+  (<span class="str">'imputer'</span>, <span class="cls">SimpleImputer</span>(
+      strategy=<span class="str">'most_frequent'</span>)),
+  (<span class="str">'encoder'</span>, <span class="cls">OneHotEncoder</span>(
+      handle_unknown=<span class="str">'ignore'</span>))
+])
+      </div>
+    </div>
+  </div>
+  <div class="diagram-box" style="margin-top:10px">
+    <span class="pill pill-blue">Colunas Numéricas</span>
+    <span class="arrow">→</span>
+    <div class="flow-step">Imputer (mediana)</div>
+    <span class="arrow">→</span>
+    <div class="flow-step">StandardScaler</div>
+    <span style="margin:0 20px;color:var(--text-muted)">∥</span>
+    <span class="pill pill-purple">Colunas Categóricas</span>
+    <span class="arrow">→</span>
+    <div class="flow-step">Imputer (moda)</div>
+    <span class="arrow">→</span>
+    <div class="flow-step">OneHotEncoder</div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 15 ========== -->
+<div class="slide">
+  <span class="slide-number">15 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>O Parâmetro <code>remainder</code></h1>
+  <p class="subtitle">Controla o que acontece com colunas NÃO listadas explicitamente no ColumnTransformer.</p>
+  <div class="grid-2">
+    <div class="card" style="border-color:var(--red-danger)">
+      <h3><code>remainder='drop'</code> <span class="tag tag-red">Padrão</span></h3>
+      <p>Colunas não especificadas são <strong>descartadas</strong> da matriz resultante. Use quando souber exatamente quais colunas são relevantes.</p>
+    </div>
+    <div class="card" style="border-color:var(--green-primary)">
+      <h3><code>remainder='passthrough'</code></h3>
+      <p>Mantém as colunas não listadas <strong>intactas</strong> na saída, sem qualquer transformação. Útil para preservar features já prontas.</p>
+    </div>
+  </div>
+  <div class="code-block">
+preprocessador = <span class="cls">ColumnTransformer</span>([
+    (<span class="str">'num'</span>, transf_num, [<span class="str">'idade'</span>, <span class="str">'renda'</span>]),
+    (<span class="str">'cat'</span>, transf_cat, [<span class="str">'cidade'</span>]),
+], remainder=<span class="str">'passthrough'</span>)  <span class="comment"># Preserva colunas extras</span>
+  </div>
+  <div class="tip-box">
+    💡 Também pode receber um transformador: <code>remainder=StandardScaler()</code> para aplicar um tratamento padrão a todas as colunas restantes.
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 16 ========== -->
+<div class="slide">
+  <span class="slide-number">16 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>Construindo o Pipeline Mestre</h1>
+  <p class="subtitle">Conectando o pré-processador completo ao estimador final de aprendizado de máquina.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> <span class="cls">RandomForestClassifier</span>
+
+<span class="comment"># Unindo Pré-processador + Modelo Final</span>
+pipeline_master = <span class="cls">Pipeline</span>([
+    (<span class="str">'preprocessador'</span>, preprocessador),
+    (<span class="str">'classificador'</span>,  <span class="cls">RandomForestClassifier</span>(random_state=<span class="num">42</span>))
+])
+
+<span class="comment"># Treinamento integrado</span>
+pipeline_master.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="comment"># Score automático</span>
+score = pipeline_master.<span class="fn">score</span>(X_test, y_test)
+print(<span class="str">f"Acurácia: </span>{score:.4f}<span class="str">"</span>)
+    </div>
+    <div class="diagram-box">
+      <span class="pill pill-green">X_train</span>
+      <span class="arrow">→</span>
+      <div class="flow-step">ColumnTransformer<small>preprocessador</small></div>
+      <span class="arrow">→</span>
+      <div class="flow-step" style="border-color:var(--orange-warn)">RandomForest<small>classificador</small></div>
+      <span class="arrow">→</span>
+      <span class="pill pill-orange">ŷ</span>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 17 ========== -->
+<div class="slide">
+  <span class="slide-number">17 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>Seletores Dinâmicos de Colunas</h1>
+  <p class="subtitle">Em vez de listar colunas manualmente, use seletores que se adaptam automaticamente ao DataFrame.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> <span class="fn">make_column_selector</span> <span class="kw">as</span> selector
+
+preprocessador = <span class="cls">ColumnTransformer</span>([
+    (<span class="str">'num'</span>, transf_num, selector(dtype_include=<span class="str">'number'</span>)),
+    (<span class="str">'cat'</span>, transf_cat, selector(dtype_include=<span class="str">'object'</span>)),
+])
+    </div>
+    <div class="grid-3" style="margin-top:10px">
+      <div class="card">
+        <h3><code>dtype_include</code></h3>
+        <p>Seleciona colunas que correspondem ao dtype. Ex: <code>'number'</code>, <code>'object'</code>, <code>'category'</code>.</p>
+      </div>
+      <div class="card">
+        <h3><code>dtype_exclude</code></h3>
+        <p>Exclui colunas por dtype. Ex: excluir <code>'datetime64'</code> de processamento automático.</p>
+      </div>
+      <div class="card">
+        <h3><code>pattern</code></h3>
+        <p>Regex para filtrar por nome de coluna. Ex: <code>pattern='feat_*'</code> para selecionar features específicas.</p>
+      </div>
+    </div>
+    <div class="tip-box">
+      💡 Seletores dinâmicos evitam erros quando novas colunas são adicionadas ao dataset — o pipeline se adapta automaticamente.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 18 ========== -->
+<div class="slide">
+  <span class="slide-number">18 / 40</span>
+  <span class="badge">ColumnTransformer</span>
+  <h1>Visualizando o Pipeline</h1>
+  <p class="subtitle">O Scikit-learn oferece renderização HTML interativa para inspecionar a estrutura completa do pipeline.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn <span class="kw">import</span> <span class="fn">set_config</span>
+
+<span class="comment"># Ativa renderização em HTML no Jupyter</span>
+<span class="fn">set_config</span>(display=<span class="str">'diagram'</span>)
+
+<span class="comment"># Agora basta chamar o pipeline no notebook</span>
+pipeline_master  <span class="comment"># Mostra diagrama interativo clicável</span>
+    </div>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="card">
+        <h3>No Jupyter Notebook</h3>
+        <p>Exibe um diagrama HTML clicável mostrando cada passo, seus parâmetros e a hierarquia de sub-pipelines e ColumnTransformers.</p>
+      </div>
+      <div class="card">
+        <h3>Métodos Úteis</h3>
+        <ul class="check-list">
+          <li><code>get_params()</code> — lista todos os parâmetros</li>
+          <li><code>named_steps</code> — dicionário de passos</li>
+          <li><code>__repr__()</code> — representação textual</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 19 ========== -->
+<div class="slide">
+  <span class="slide-number">19 / 40</span>
+  <span class="badge">Módulo 3 — Otimização</span>
+  <h1>Grid Search com Pipelines</h1>
+  <p class="subtitle">Otimize simultaneamente hiperparâmetros de pré-processamento e do modelo final usando a sintaxe <code>__</code> (duplo underscore).</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="cls">GridSearchCV</span>
+
+param_grid = {
+    <span class="comment"># Hiperparâmetros do Classificador</span>
+    <span class="str">'classificador__max_depth'</span>: [<span class="num">5</span>, <span class="num">10</span>, <span class="kw">None</span>],
+    <span class="str">'classificador__n_estimators'</span>: [<span class="num">100</span>, <span class="num">200</span>],
+    <span class="comment"># Hiperparâmetros do Pré-processamento</span>
+    <span class="str">'preprocessador__num__imputer__strategy'</span>: [<span class="str">'mean'</span>, <span class="str">'median'</span>],
+}
+
+grid = <span class="cls">GridSearchCV</span>(pipeline_master, param_grid, cv=<span class="num">5</span>, n_jobs=-<span class="num">1</span>)
+grid.<span class="fn">fit</span>(X_train, y_train)
+    </div>
+    <div class="tip-box">
+      💡 <strong>Sintaxe:</strong> <code>nome_passo__nome_sub_passo__parametro</code> — Cada <code>__</code> desce um nível na hierarquia do pipeline.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 20 ========== -->
+<div class="slide">
+  <span class="slide-number">20 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Entendendo a Sintaxe <code>__</code></h1>
+  <p class="subtitle">A notação de duplo underscore navega pela hierarquia aninhada do pipeline.</p>
+  <div class="content">
+    <div class="diagram-box" style="flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="pill pill-green">preprocessador</span>
+        <span style="color:var(--text-muted);font-family:'JetBrains Mono',monospace">__</span>
+        <span class="pill pill-blue">num</span>
+        <span style="color:var(--text-muted);font-family:'JetBrains Mono',monospace">__</span>
+        <span class="pill pill-purple">imputer</span>
+        <span style="color:var(--text-muted);font-family:'JetBrains Mono',monospace">__</span>
+        <span class="pill pill-orange">strategy</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted)">Nível 1: Pipeline → Nível 2: ColumnTransformer → Nível 3: Sub-Pipeline → Nível 4: Parâmetro</p>
+    </div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Caminho</th><th>Alvo</th></tr></thead>
+        <tbody>
+          <tr><td><code>'classificador__max_depth'</code></td><td>Profundidade do RandomForest</td></tr>
+          <tr><td><code>'preprocessador__num__scaler__with_mean'</code></td><td>Centralizar no StandardScaler</td></tr>
+          <tr><td><code>'preprocessador__cat__encoder__drop'</code></td><td>Estratégia de drop do OneHotEncoder</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 21 ========== -->
+<div class="slide">
+  <span class="slide-number">21 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Avaliando o Melhor Pipeline</h1>
+  <p class="subtitle">Após o GridSearchCV, o melhor pipeline completo fica pronto para uso direto.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="comment"># Extrai o pipeline campeão</span>
+melhor_pipe = grid.best_estimator_
+
+<span class="comment"># Mostra os melhores parâmetros encontrados</span>
+print(grid.best_params_)
+<span class="comment"># {'classificador__max_depth': 10,</span>
+<span class="comment">#  'preprocessador__num__imputer__strategy': 'median'}</span>
+
+<span class="comment"># Melhor score de validação cruzada</span>
+print(<span class="str">f"Melhor CV Score: </span>{grid.best_score_:.4f}<span class="str">"</span>)
+
+<span class="comment"># Predição direta com o melhor pipeline</span>
+previsoes = melhor_pipe.<span class="fn">predict</span>(X_test)
+    </div>
+    <div class="tip-box">
+      💡 <strong>Resultado Consolidado:</strong> A estratégia de pré-processamento (ex: média vs mediana) foi avaliada de forma estatisticamente justa na validação cruzada — sem leakage!
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 22 ========== -->
+<div class="slide">
+  <span class="slide-number">22 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>RandomizedSearchCV</h1>
+  <p class="subtitle">Alternativa eficiente ao GridSearchCV quando o espaço de hiperparâmetros é muito grande.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--blue-info)">GridSearchCV</h3>
+      <p>Testa <strong>todas</strong> as combinações. Se tiver 3 parâmetros com 10 valores cada = 1000 combinações × K folds.</p>
+      <p style="margin-top:8px;color:var(--orange-warn)">Lento para espaços grandes.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--green-primary)">RandomizedSearchCV</h3>
+      <p>Amostra <code>n_iter</code> combinações aleatórias. Permite usar distribuições contínuas (uniform, loguniform).</p>
+      <p style="margin-top:8px;color:var(--green-primary)">Muito mais rápido!</p>
+    </div>
+  </div>
+  <div class="code-block">
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="cls">RandomizedSearchCV</span>
+<span class="kw">from</span> scipy.stats <span class="kw">import</span> randint, uniform
+
+param_dist = {
+    <span class="str">'classificador__max_depth'</span>: randint(<span class="num">3</span>, <span class="num">30</span>),
+    <span class="str">'classificador__n_estimators'</span>: randint(<span class="num">50</span>, <span class="num">500</span>),
+}
+
+search = <span class="cls">RandomizedSearchCV</span>(
+    pipeline_master, param_dist, n_iter=<span class="num">50</span>, cv=<span class="num">5</span>, random_state=<span class="num">42</span>
+)
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 23 ========== -->
+<div class="slide">
+  <span class="slide-number">23 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Atalho: <code>make_pipeline</code></h1>
+  <p class="subtitle">Elimina a necessidade de nomear cada tupla — os nomes são gerados automaticamente em letras minúsculas.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="fn">make_pipeline</span>
+<span class="kw">from</span> sklearn.decomposition <span class="kw">import</span> <span class="cls">PCA</span>
+
+<span class="comment"># Nomes automáticos: 'standardscaler', 'pca', 'logisticregression'</span>
+pipe_auto = <span class="fn">make_pipeline</span>(
+    <span class="cls">StandardScaler</span>(),
+    <span class="cls">PCA</span>(n_components=<span class="num">3</span>),
+    <span class="cls">LogisticRegression</span>()
+)
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="card">
+        <h3>Quando Usar</h3>
+        <ul class="check-list">
+          <li>Prototipagem rápida</li>
+          <li>Pipelines simples sem GridSearch</li>
+          <li>Quando não precisa de nomes customizados</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Quando Evitar</h3>
+        <ul class="check-list">
+          <li>Se tiver dois passos do mesmo tipo (nomes colidem)</li>
+          <li>Em GridSearchCV onde nomes claros ajudam</li>
+          <li>Projetos de produção (clareza importa)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 24 ========== -->
+<div class="slide">
+  <span class="slide-number">24 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Atalho: <code>make_column_transformer</code></h1>
+  <p class="subtitle">Versão simplificada do ColumnTransformer sem especificação manual de rótulos.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> <span class="fn">make_column_transformer</span>
+
+prep_simples = <span class="fn">make_column_transformer</span>(
+    (<span class="cls">StandardScaler</span>(),    [<span class="str">'idade'</span>, <span class="str">'salario'</span>]),
+    (<span class="cls">OneHotEncoder</span>(),     [<span class="str">'cidade'</span>, <span class="str">'genero'</span>]),
+    remainder=<span class="str">'passthrough'</span>
+)
+
+<span class="comment"># Nomes gerados: 'standardscaler', 'onehotencoder', 'remainder'</span>
+    </div>
+    <div class="tip-box">
+      💡 Combina bem com <code>make_pipeline</code> para criar workflows completos em poucas linhas — ideal para notebooks exploratórios.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 25 ========== -->
+<div class="slide">
+  <span class="slide-number">25 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>FeatureUnion</h1>
+  <p class="subtitle">Enquanto o ColumnTransformer divide colunas, o FeatureUnion aplica múltiplos transformadores ao <strong>mesmo</strong> dado e concatena os resultados.</p>
+  <div class="content">
+    <div class="diagram-box" style="flex-direction:column;gap:12px">
+      <div style="text-align:center">
+        <span class="pill pill-green">X (mesmo input)</span>
+      </div>
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div class="flow-step">Transformador A<small>features A</small></div>
+        </div>
+        <div style="text-align:center">
+          <div class="flow-step">Transformador B<small>features B</small></div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <span class="pill pill-orange">Concatenação → [features A | features B]</span>
+      </div>
+    </div>
+    <div class="code-block">
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="cls">FeatureUnion</span>
+
+union = <span class="cls">FeatureUnion</span>([
+    (<span class="str">'pca'</span>,       <span class="cls">PCA</span>(n_components=<span class="num">3</span>)),
+    (<span class="str">'selectk'</span>,   <span class="cls">SelectKBest</span>(k=<span class="num">5</span>)),
+])
+<span class="comment"># Resultado: 3 features do PCA + 5 do SelectKBest = 8 colunas</span>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 26 ========== -->
+<div class="slide">
+  <span class="slide-number">26 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Integração com Pandas: <code>set_output</code></h1>
+  <p class="subtitle">A partir do Scikit-learn 1.2, é possível forçar transformadores a retornarem DataFrames preservando nomes de colunas.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn <span class="kw">import</span> <span class="fn">set_config</span>
+
+<span class="comment"># Configuração global para saída em Pandas DataFrame</span>
+<span class="fn">set_config</span>(transform_output=<span class="str">"pandas"</span>)
+
+<span class="comment"># Agora TODOS os transformadores retornam DataFrames</span>
+df_transformado = preprocessador.<span class="fn">fit_transform</span>(X_train)
+print(type(df_transformado))
+<span class="comment"># &lt;class 'pandas.core.frame.DataFrame'&gt;</span>
+    </div>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="card">
+        <h3>Vantagens</h3>
+        <ul class="check-list">
+          <li>Nomes de colunas preservados na saída</li>
+          <li>Facilita depuração e inspeção</li>
+          <li>Integração nativa com plotagem e análise</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Alternativa por Transformador</h3>
+        <div class="code-block" style="font-size:13px">
+<span class="comment"># Configurar individualmente</span>
+scaler.<span class="fn">set_output</span>(
+    transform=<span class="str">"pandas"</span>
+)
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 27 ========== -->
+<div class="slide">
+  <span class="slide-number">27 / 40</span>
+  <span class="badge">Otimização</span>
+  <h1>Cache de Memória em Pipelines</h1>
+  <p class="subtitle">Evita re-calcular transformações pesadas durante buscas exaustivas com GridSearchCV.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> tempfile <span class="kw">import</span> <span class="fn">mkdtemp</span>
+<span class="kw">import</span> shutil
+
+cache_dir = <span class="fn">mkdtemp</span>()
+
+pipeline_cached = <span class="cls">Pipeline</span>([
+    (<span class="str">'prep'</span>,  preprocessador),
+    (<span class="str">'model'</span>, <span class="cls">RandomForestClassifier</span>()),
+], memory=cache_dir)  <span class="comment"># Ativa cache em disco</span>
+
+<span class="comment"># Após uso, limpar o diretório</span>
+shutil.<span class="fn">rmtree</span>(cache_dir)
+    </div>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="card">
+        <h3>Quando Usar</h3>
+        <p>Transformações demoradas (PCA em grandes dimensões, TF-IDF em corpora enormes) + GridSearchCV com muitos folds.</p>
+      </div>
+      <div class="card">
+        <h3>Como Funciona</h3>
+        <p>Se os dados de entrada e parâmetros não mudaram, o Pipeline reutiliza o resultado já computado do disco, pulando o fit_transform.</p>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 28 ========== -->
+<div class="slide">
+  <span class="slide-number">28 / 40</span>
+  <span class="badge">Módulo 4 — MLOps e Deploy</span>
+  <h1>Transformadores Customizados</h1>
+  <p class="subtitle">Para lógica de negócio específica, crie transformadores próprios herdando das classes base do Scikit-learn.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.base <span class="kw">import</span> <span class="cls">BaseEstimator</span>, <span class="cls">TransformerMixin</span>
+
+<span class="kw">class</span> <span class="cls">RemoveOutliers</span>(<span class="cls">BaseEstimator</span>, <span class="cls">TransformerMixin</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, factor=<span class="num">1.5</span>):
+        self.factor = factor
+
+    <span class="kw">def</span> <span class="fn">fit</span>(self, X, y=<span class="kw">None</span>):
+        <span class="kw">return</span> self  <span class="comment"># Nada para aprender</span>
+
+    <span class="kw">def</span> <span class="fn">transform</span>(self, X):
+        <span class="kw">return</span> X.clip(
+            X.quantile(<span class="num">0.01</span>),
+            X.quantile(<span class="num">0.99</span>), axis=<span class="num">1</span>
+        )
+    </div>
+    <div class="warning-box">
+      ⚠️ <strong>Regras:</strong> Herdar de <code>BaseEstimator</code> (get_params/set_params) e <code>TransformerMixin</code> (ganha fit_transform grátis). O fit() deve sempre retornar <code>self</code>.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 29 ========== -->
+<div class="slide">
+  <span class="slide-number">29 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>Boas Práticas para Custom Transformers</h1>
+  <p class="subtitle">Dicas essenciais para criar transformadores que funcionem bem dentro de Pipelines.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--green-primary)">✅ Faça</h3>
+      <ul class="check-list">
+        <li>Coloque todos os parâmetros em <code>__init__</code></li>
+        <li>Retorne <code>self</code> no <code>fit()</code></li>
+        <li>Guarde atributos aprendidos com sufixo <code>_</code> (ex: <code>mean_</code>)</li>
+        <li>Aceite <code>y=None</code> no fit/transform</li>
+        <li>Documente o que o transformador faz</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--red-danger)">❌ Evite</h3>
+      <ul class="check-list" style="--check-color:var(--red-danger)">
+        <li>Lógica pesada dentro do __init__</li>
+        <li>Modificar X inplace (sempre retorne cópia)</li>
+        <li>Depender de estado global ou variáveis externas</li>
+        <li>Ignorar o contrato fit/transform</li>
+        <li>Usar bibliotecas não serializáveis com Joblib</li>
+      </ul>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 30 ========== -->
+<div class="slide">
+  <span class="slide-number">30 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>FunctionTransformer</h1>
+  <p class="subtitle">Para transformações simples sem estado, use <code>FunctionTransformer</code> sem criar uma classe completa.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="cls">FunctionTransformer</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="comment"># Transformação logarítmica simples</span>
+log_transformer = <span class="cls">FunctionTransformer</span>(
+    func=np.log1p,
+    inverse_func=np.expm1
+)
+
+<span class="comment"># Usar dentro do Pipeline</span>
+pipe = <span class="cls">Pipeline</span>([
+    (<span class="str">'log'</span>,    log_transformer),
+    (<span class="str">'scaler'</span>, <span class="cls">StandardScaler</span>()),
+    (<span class="str">'model'</span>,  <span class="cls">LinearRegression</span>()),
+])
+    </div>
+    <div class="tip-box">
+      💡 <strong>Quando usar:</strong> Transformações puras (log, sqrt, binning) que não precisam "aprender" nada do fit. Para lógica stateful, use Custom Transformer.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 31 ========== -->
+<div class="slide">
+  <span class="slide-number">31 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>Persistência com Joblib</h1>
+  <p class="subtitle">Salve o pipeline completo (pré-processamento + modelo) em disco para uso em produção sem re-treino.</p>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--green-primary)">Salvando</h3>
+        <div class="code-block">
+<span class="kw">import</span> joblib
+
+<span class="comment"># Salva o pipeline inteiro</span>
+joblib.<span class="fn">dump</span>(
+    melhor_pipe,
+    <span class="str">'pipeline_producao.joblib'</span>
+)
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--blue-info)">Carregando</h3>
+        <div class="code-block">
+<span class="kw">import</span> joblib
+
+<span class="comment"># Carrega e usa diretamente</span>
+pipe = joblib.<span class="fn">load</span>(
+    <span class="str">'pipeline_producao.joblib'</span>
+)
+pred = pipe.<span class="fn">predict</span>(novo_dado)
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="tip-box">
+        💡 O Joblib é mais eficiente que pickle para objetos com arrays NumPy grandes (compressão embutida).
+      </div>
+      <div class="warning-box">
+        ⚠️ Atenção: o arquivo contém código Python executável. Nunca carregue pipelines de fontes não confiáveis!
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 32 ========== -->
+<div class="slide">
+  <span class="slide-number">32 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>Pipeline em Produção: Flask API</h1>
+  <p class="subtitle">Exemplo de como servir previsões do pipeline treinado via uma API REST mínima.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, request, jsonify
+<span class="kw">import</span> joblib
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+app = <span class="cls">Flask</span>(__name__)
+pipe = joblib.<span class="fn">load</span>(<span class="str">'pipeline_producao.joblib'</span>)
+
+@app.<span class="fn">route</span>(<span class="str">'/predict'</span>, methods=[<span class="str">'POST'</span>])
+<span class="kw">def</span> <span class="fn">predict</span>():
+    dados = request.get_json()
+    df = pd.<span class="cls">DataFrame</span>([dados])
+    pred = pipe.<span class="fn">predict</span>(df)
+    <span class="kw">return</span> jsonify({<span class="str">'prediction'</span>: pred.tolist()})
+    </div>
+    <div class="tip-box">
+      💡 <strong>Vantagem:</strong> O pipeline cuida de TUDO — imputação, encoding, scaling e predição. A API só precisa receber os dados brutos!
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 33 ========== -->
+<div class="slide">
+  <span class="slide-number">33 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>Versionamento do Pipeline</h1>
+  <p class="subtitle">Estratégias para rastrear versões de pipelines em ambientes de produção.</p>
+  <div class="grid-3">
+    <div class="card">
+      <div class="icon-box icon-green">📁</div>
+      <h3>Joblib + Timestamp</h3>
+      <p>Salvar com versionamento no nome do arquivo:<br><code>pipe_v2.1_20240115.joblib</code></p>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-blue">🔬</div>
+      <h3>MLflow</h3>
+      <p>Rastreia experimentos, parâmetros, métricas e artefatos automaticamente com UI web.</p>
+    </div>
+    <div class="card">
+      <div class="icon-box icon-purple">🐳</div>
+      <h3>Docker + CI/CD</h3>
+      <p>Empacotar pipeline + dependências em containers Docker para deploy reproduzível.</p>
+    </div>
+  </div>
+  <div class="code-block" style="margin-top:12px">
+<span class="kw">import</span> mlflow.sklearn
+
+<span class="comment"># Registra pipeline no MLflow</span>
+mlflow.<span class="fn">start_run</span>()
+mlflow.sklearn.<span class="fn">log_model</span>(melhor_pipe, <span class="str">"pipeline"</span>)
+mlflow.<span class="fn">log_params</span>(grid.best_params_)
+mlflow.<span class="fn">log_metric</span>(<span class="str">"accuracy"</span>, score)
+mlflow.<span class="fn">end_run</span>()
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 34 ========== -->
+<div class="slide">
+  <span class="slide-number">34 / 40</span>
+  <span class="badge">MLOps</span>
+  <h1>Validação Cruzada com Pipeline</h1>
+  <p class="subtitle">A forma mais segura de avaliar um pipeline é com <code>cross_val_score</code> — sem leakage garantido.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="fn">cross_val_score</span>, <span class="cls">StratifiedKFold</span>
+
+cv = <span class="cls">StratifiedKFold</span>(n_splits=<span class="num">5</span>, shuffle=<span class="kw">True</span>, random_state=<span class="num">42</span>)
+
+scores = <span class="fn">cross_val_score</span>(
+    pipeline_master,  <span class="comment"># Pipeline completo</span>
+    X, y,             <span class="comment"># Dados inteiros (o CV cuida do split)</span>
+    cv=cv,
+    scoring=<span class="str">'accuracy'</span>
+)
+
+print(<span class="str">f"Média: </span>{scores.mean():.4f}<span class="str"> ± </span>{scores.std():.4f}<span class="str">"</span>)
+    </div>
+    <div class="diagram-box" style="margin-top:10px;flex-direction:column;gap:8px">
+      <p style="font-size:13px;color:var(--text-muted)">Em cada fold, o Pipeline faz fit() apenas no treino e predict() no teste:</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <span class="tag tag-green">Fold 1: 0.89</span>
+        <span class="tag tag-green">Fold 2: 0.91</span>
+        <span class="tag tag-green">Fold 3: 0.87</span>
+        <span class="tag tag-green">Fold 4: 0.90</span>
+        <span class="tag tag-green">Fold 5: 0.88</span>
+      </div>
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 35 ========== -->
+<div class="slide">
+  <span class="slide-number">35 / 40</span>
+  <span class="badge">Avançado</span>
+  <h1>Pipeline Completo: Exemplo Real</h1>
+  <p class="subtitle">Um exemplo end-to-end com dados mistos, ColumnTransformer e GridSearchCV integrados.</p>
+  <div class="content">
+    <div class="code-block" style="font-size:13px">
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> <span class="cls">ColumnTransformer</span>
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="cls">Pipeline</span>
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> <span class="cls">SimpleImputer</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="cls">StandardScaler</span>, <span class="cls">OneHotEncoder</span>
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> <span class="cls">GradientBoostingClassifier</span>
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="cls">GridSearchCV</span>, train_test_split
+
+num_cols = [<span class="str">'idade'</span>, <span class="str">'renda'</span>, <span class="str">'score_credito'</span>]
+cat_cols = [<span class="str">'estado'</span>, <span class="str">'profissao'</span>, <span class="str">'escolaridade'</span>]
+
+pipe = <span class="cls">Pipeline</span>([
+  (<span class="str">'prep'</span>, <span class="cls">ColumnTransformer</span>([
+    (<span class="str">'num'</span>, <span class="cls">Pipeline</span>([(<span class="str">'imp'</span>,<span class="cls">SimpleImputer</span>(strategy=<span class="str">'median'</span>)),
+                      (<span class="str">'scl'</span>,<span class="cls">StandardScaler</span>())]), num_cols),
+    (<span class="str">'cat'</span>, <span class="cls">Pipeline</span>([(<span class="str">'imp'</span>,<span class="cls">SimpleImputer</span>(strategy=<span class="str">'constant'</span>,fill_value=<span class="str">'missing'</span>)),
+                      (<span class="str">'ohe'</span>,<span class="cls">OneHotEncoder</span>(handle_unknown=<span class="str">'ignore'</span>))]), cat_cols),
+  ])),
+  (<span class="str">'clf'</span>, <span class="cls">GradientBoostingClassifier</span>(random_state=<span class="num">42</span>))
+])
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 36 ========== -->
+<div class="slide">
+  <span class="slide-number">36 / 40</span>
+  <span class="badge">Avançado</span>
+  <h1>Tratamento de Texto em Pipelines</h1>
+  <p class="subtitle">Pipelines também funcionam para NLP — combinando FeatureUnion e transformadores de texto.</p>
+  <div class="content">
+    <div class="code-block">
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> <span class="cls">TfidfVectorizer</span>
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="cls">FeatureUnion</span>, <span class="cls">Pipeline</span>
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> <span class="cls">LinearSVC</span>
+
+<span class="comment"># Pipeline NLP completo</span>
+nlp_pipe = <span class="cls">Pipeline</span>([
+    (<span class="str">'features'</span>, <span class="cls">FeatureUnion</span>([
+        (<span class="str">'tfidf_word'</span>, <span class="cls">TfidfVectorizer</span>(
+            analyzer=<span class="str">'word'</span>, max_features=<span class="num">5000</span>)),
+        (<span class="str">'tfidf_char'</span>, <span class="cls">TfidfVectorizer</span>(
+            analyzer=<span class="str">'char_wb'</span>, ngram_range=(<span class="num">3</span>,<span class="num">5</span>))),
+    ])),
+    (<span class="str">'clf'</span>, <span class="cls">LinearSVC</span>())
+])
+    </div>
+    <div class="tip-box">
+      💡 O FeatureUnion concatena word-level e char-level TF-IDF, capturando tanto semântica quanto morfologia do texto.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 37 ========== -->
+<div class="slide">
+  <span class="slide-number">37 / 40</span>
+  <span class="badge">Avançado</span>
+  <h1>Pipelines com Transformadores Condicionais</h1>
+  <p class="subtitle">O <code>passthrough</code> e a troca de passos por <code>'passthrough'</code> no GridSearch permitem testar se um passo é necessário.</p>
+  <div class="content">
+    <div class="code-block">
+param_grid = {
+    <span class="comment"># Testar: com PCA ou sem PCA?</span>
+    <span class="str">'pca'</span>: [<span class="cls">PCA</span>(n_components=<span class="num">5</span>), <span class="cls">PCA</span>(n_components=<span class="num">10</span>), <span class="str">'passthrough'</span>],
+
+    <span class="comment"># Testar: qual scaler é melhor?</span>
+    <span class="str">'scaler'</span>: [<span class="cls">StandardScaler</span>(), <span class="cls">MinMaxScaler</span>(), <span class="cls">RobustScaler</span>()],
+
+    <span class="comment"># Testar: qual modelo?</span>
+    <span class="str">'model'</span>: [<span class="cls">LogisticRegression</span>(), <span class="cls">RandomForestClassifier</span>()],
+}
+    </div>
+    <div class="tip-box">
+      💡 <strong>Poder:</strong> Usar <code>'passthrough'</code> como valor permite ao GridSearch avaliar se um passo inteiro (ex: PCA) melhora ou piora o resultado — comparando com e sem ele.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 38 ========== -->
+<div class="slide">
+  <span class="slide-number">38 / 40</span>
+  <span class="badge">Avançado</span>
+  <h1>Debugging e Troubleshooting</h1>
+  <p class="subtitle">Técnicas para diagnosticar problemas em pipelines complexos.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Inspecionar Dados Intermediários</h3>
+      <div class="code-block" style="font-size:13px">
+<span class="comment"># Sub-pipeline sem modelo</span>
+prep_only = pipe[:<span class="num">-1</span>]
+X_prep = prep_only.<span class="fn">transform</span>(X_test)
+print(X_prep.shape)
+print(X_prep[:<span class="num">5</span>])
+      </div>
+    </div>
+    <div class="card">
+      <h3>Listar Todos os Parâmetros</h3>
+      <div class="code-block" style="font-size:13px">
+<span class="comment"># Todos os params disponíveis</span>
+<span class="kw">for</span> key <span class="kw">in</span> sorted(
+    pipe.<span class="fn">get_params</span>().keys()
+):
+    print(key)
+      </div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:10px">
+    <div class="warning-box">
+      ⚠️ <strong>Erro Comum:</strong> <code>ValueError: Input contains NaN</code> — O imputer está depois do scaler. Inverta a ordem no pipeline!
+    </div>
+    <div class="warning-box">
+      ⚠️ <strong>Erro Comum:</strong> <code>Found unknown categories</code> — Faltou <code>handle_unknown='ignore'</code> no OneHotEncoder.
+    </div>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 39 ========== -->
+<div class="slide">
+  <span class="slide-number">39 / 40</span>
+  <span class="badge">Checklist</span>
+  <h1>Checklist de Ouro para ML</h1>
+  <p class="subtitle">Regras consagradas para garantir pipelines robustos e confiáveis.</p>
+  <div class="grid-2">
+    <div class="card-highlight">
+      <h3>Pré-processamento</h3>
+      <ul class="check-list">
+        <li>Nunca aplique <code>fit_transform</code> na base inteira antes do split</li>
+        <li>Sempre use ColumnTransformer para dados mistos</li>
+        <li>Agrupe pré-processamento + modelo em um Pipeline</li>
+        <li>Defina <code>handle_unknown='ignore'</code> no encoder</li>
+        <li>Use seletores dinâmicos ao invés de listas fixas</li>
+      </ul>
+    </div>
+    <div class="card-highlight">
+      <h3>Otimização e Deploy</h3>
+      <ul class="check-list">
+        <li>Otimize hiperparâmetros de tudo via GridSearchCV</li>
+        <li>Use cache para transformações pesadas</li>
+        <li>Exporte o pipeline completo com Joblib</li>
+        <li>Versione modelos com MLflow ou timestamp</li>
+        <li>Teste o pipeline carregado antes do deploy</li>
+      </ul>
+    </div>
+  </div>
+  <div class="danger-box" style="margin-top:12px">
+    🚨 <strong>Lembre-se:</strong> Um pipeline bem construído é a diferença entre um modelo que brilha no notebook e um que funciona no mundo real.
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+<!-- ========== SLIDE 40 ========== -->
+<div class="slide">
+  <span class="slide-number">40 / 40</span>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px">
+    <span class="badge">Conclusão</span>
+    <h1 style="font-size:clamp(30px,4.5vw,52px)">Obrigado!</h1>
+    <p class="subtitle" style="text-align:center;max-width:600px">Pipelines no Scikit-learn são a fundação de projetos de ML profissionais — robustos, reproduzíveis e prontos para produção.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <span class="pill pill-green">🧩 Pipeline</span>
+      <span class="pill pill-blue">🔧 ColumnTransformer</span>
+      <span class="pill pill-orange">⚡ GridSearchCV</span>
+      <span class="pill pill-purple">🚀 Joblib / Deploy</span>
+    </div>
+    <div class="card" style="max-width:500px;margin-top:20px;text-align:left">
+      <h3>Recapitulação dos 4 Módulos</h3>
+      <ul class="check-list">
+        <li><strong>Fundamentos:</strong> Anatomia, fluxo fit/predict, anti-leakage</li>
+        <li><strong>ColumnTransformer:</strong> Dados mistos, remainder, seletores</li>
+        <li><strong>Otimização:</strong> GridSearch, cache, FeatureUnion, set_output</li>
+        <li><strong>MLOps:</strong> Custom transformers, Joblib, API, versionamento</li>
+      </ul>
+    </div>
+    <p style="margin-top:20px;font-size:14px;color:var(--green-muted)">FIESC · SENAI — Formando profissionais para a indústria 4.0</p>
+  </div>
+  <span class="footer">FIESC SENAI</span>
+</div>
+
+</div><!-- /presentation -->
+
+<!-- NAVIGATION -->
+<div class="nav-bar">
+  <button class="nav-btn" id="btnFirst" onclick="goTo(0)">⏮</button>
+  <button class="nav-btn" id="btnPrev" onclick="prev()">← Anterior</button>
+  <span class="slide-counter" id="counter">1 / 40</span>
+  <button class="nav-btn" id="btnNext" onclick="next()">Próximo →</button>
+  <button class="nav-btn" id="btnLast" onclick="goTo(39)">⏭</button>
+</div>
+
+<script>
+const total = 40;
+let current = 0;
+const pres = document.getElementById('presentation');
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progressBar');
+
+function goTo(n) {
+  current = Math.max(0, Math.min(n, total - 1));
+  pres.style.transform = `translateX(-${current * 100}vw)`;
+  counter.textContent = `${current + 1} / ${total}`;
+  progress.style.width = `${((current + 1) / total) * 100}%`;
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnFirst').disabled = current === 0;
+  document.getElementById('btnNext').disabled = current === total - 1;
+  document.getElementById('btnLast').disabled = current === total - 1;
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+});
+
+let touchX = 0;
+document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+});
+
+goTo(0);
+</script>
+</body>
+</html>

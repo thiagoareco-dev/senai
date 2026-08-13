@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclo Conceitual de um Projeto de Machine Learning</title>
+<style>
+  :root{
+    --bg:#141414;
+    --bg-deep:#0e0f0e;
+    --panel:#131412;
+    --border:#2c4a1c;
+    --border-glow:#6a9d39;
+    --green:#7bc444;
+    --green-bright:#8fdb52;
+    --green-dim:#3d5c28;
+    --code-green:#8fbf6a;
+    --code-comment:#5c7a49;
+    --code-string:#d8b36a;
+    --code-kw:#7aa8d8;
+    --code-num:#c98fd8;
+    --text:#c9c9c7;
+    --text-dim:#8b8b88;
+    --white:#f2f2f0;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:#000;
+    font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+    overflow:hidden;
+  }
+  #stage{
+    width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:#000;
+  }
+  .slide{
+    position:relative;
+    width:min(92vw, 155vh);
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(ellipse at 8% 8%, rgba(40,80,20,0.35), transparent 40%),
+      linear-gradient(135deg, #171c15 0%, #101210 40%, #0c0d0c 100%);
+    border:1.5px solid var(--border-glow);
+    border-radius:22px;
+    box-shadow:
+      0 0 0 1px rgba(122,196,68,0.08),
+      0 0 40px rgba(90,160,50,0.12),
+      inset 0 0 60px rgba(0,0,0,0.5);
+    overflow:hidden;
+    display:none;
+    padding:clamp(20px,3.6vw,48px) clamp(24px,4vw,56px);
+    color:var(--text);
+  }
+  .slide.active{display:block;}
+
+  /* dot wave pattern bottom-right, like reference template */
+  .dots{
+    position:absolute;
+    right:-40px;bottom:-40px;
+    width:56%;height:70%;
+    pointer-events:none;
+    opacity:0.9;
+  }
+
+  .eyebrow{
+    font-size:clamp(10px,1vw,13px);
+    letter-spacing:3px;
+    color:var(--green);
+    font-weight:700;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    opacity:0.85;
+  }
+  h1.title{
+    font-size:clamp(20px,2.6vw,34px);
+    color:var(--green-bright);
+    font-weight:800;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    margin:0 0 clamp(14px,2vw,22px) 0;
+    text-shadow:0 0 18px rgba(120,200,70,0.25);
+  }
+  .subtitle{
+    color:var(--white);
+    font-size:clamp(13px,1.3vw,17px);
+    margin-bottom:14px;
+    line-height:1.5;
+    max-width:92%;
+  }
+  p.body-line{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.55;
+    color:var(--text);
+    margin:0 0 10px 0;
+    max-width:96%;
+  }
+  .analogia{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.5;
+    margin:6px 0 16px 0;
+    color:var(--text);
+  }
+  .analogia b{color:var(--green-bright);}
+  .label-strong{color:var(--green-bright);font-weight:700;}
+
+  .steps{
+    list-style:none;
+    margin:8px 0 0 0;
+    padding:0;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    font-size:clamp(11.5px,1.05vw,14px);
+    line-height:1.5;
+    color:var(--text);
+    margin-bottom:7px;
+    padding-left:30px;
+    position:relative;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;left:0;top:-1px;
+    width:20px;height:20px;
+    border:1px solid var(--border-glow);
+    border-radius:50%;
+    color:var(--green-bright);
+    font-size:11px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(122,196,68,0.06);
+  }
+  .steps li b{color:var(--white);}
+
+  .two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:clamp(18px,2.5vw,36px);
+  }
+  .card{
+    border:1px solid rgba(122,196,68,0.25);
+    background:rgba(122,196,68,0.04);
+    border-radius:12px;
+    padding:clamp(10px,1.4vw,16px);
+  }
+  .card h3{
+    margin:0 0 8px 0;
+    color:var(--green-bright);
+    font-size:clamp(11px,1.05vw,14px);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  pre.code{
+    margin:10px 0 0 0;
+    background:#0b0c0a;
+    border:1px solid rgba(122,196,68,0.22);
+    border-radius:10px;
+    padding:clamp(10px,1.4vw,16px);
+    overflow-y:auto;
+    max-height:100%;
+    font-family:'Consolas','SFMono-Regular',Menlo,monospace;
+    font-size:clamp(9.5px,0.85vw,12.5px);
+    line-height:1.55;
+    color:var(--code-green);
+    white-space:pre;
+  }
+  pre.code::-webkit-scrollbar{width:8px;}
+  pre.code::-webkit-scrollbar-thumb{background:var(--border-glow);border-radius:6px;}
+  .cm{color:var(--code-comment);}
+  .st{color:var(--code-string);}
+  .kw{color:var(--code-kw);}
+  .nm{color:var(--code-num);}
+
+  .code-wrap{height:calc(100% - 118px);}
+
+  .footer-badge{
+    position:absolute;
+    bottom:14px;left:clamp(24px,4vw,56px);
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .pagenum{
+    position:absolute;
+    bottom:12px;right:20px;
+    font-size:11px;
+    color:var(--green-bright);
+    font-weight:700;
+    z-index:5;
+  }
+
+  /* cover slide */
+  .cover{
+    display:flex;flex-direction:column;justify-content:center;height:100%;
+  }
+  .cover .kicker{color:var(--green);letter-spacing:4px;font-size:clamp(10px,1vw,13px);text-transform:uppercase;font-weight:700;margin-bottom:16px;}
+  .cover h1{
+    font-size:clamp(26px,4.2vw,52px);
+    color:var(--green-bright);
+    line-height:1.15;
+    margin:0 0 18px 0;
+    font-weight:800;
+    text-shadow:0 0 24px rgba(120,200,70,0.3);
+  }
+  .cover p{
+    font-size:clamp(13px,1.3vw,17px);
+    color:var(--text);
+    max-width:70%;
+    line-height:1.6;
+  }
+  .cover .tag{
+    display:inline-block;margin-top:22px;
+    border:1px solid var(--border-glow);
+    color:var(--green-bright);
+    padding:6px 16px;border-radius:30px;
+    font-size:12px;letter-spacing:1px;
+  }
+
+  .index-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:8px 30px;
+    margin-top:10px;
+  }
+  .index-grid .idx-item{
+    font-size:clamp(11.5px,1.1vw,14px);
+    color:var(--text);
+    padding:7px 0;
+    border-bottom:1px dashed rgba(122,196,68,0.2);
+    display:flex;gap:10px;
+  }
+  .index-grid .idx-item span.n{color:var(--green-bright);font-weight:700;min-width:20px;}
+
+  .table-mini{width:100%;border-collapse:collapse;margin-top:8px;}
+  .table-mini th,.table-mini td{
+    text-align:left;padding:6px 8px;
+    font-size:clamp(10.5px,0.95vw,13px);
+    border-bottom:1px solid rgba(122,196,68,0.15);
+    color:var(--text);
+  }
+  .table-mini th{color:var(--green-bright);text-transform:uppercase;font-size:10.5px;letter-spacing:0.5px;}
+
+  /* nav controls */
+  .nav-zone{position:fixed;top:0;bottom:0;width:20%;z-index:20;cursor:pointer;}
+  .nav-zone.left{left:0;}
+  .nav-zone.right{right:0;}
+  .navbar{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;
+    background:rgba(10,14,10,0.85);
+    border:1px solid var(--border-glow);
+    padding:8px 16px;border-radius:30px;
+    z-index:30;
+    backdrop-filter:blur(6px);
+  }
+  .navbtn{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--border-glow);
+    background:rgba(122,196,68,0.08);
+    color:var(--green-bright);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:16px;user-select:none;
+    transition:background .15s;
+  }
+  .navbtn:hover{background:rgba(122,196,68,0.22);}
+  .counter{color:var(--text);font-size:12.5px;min-width:56px;text-align:center;letter-spacing:0.5px;}
+  .progress-track{
+    position:fixed;top:0;left:0;height:3px;width:100%;
+    background:rgba(122,196,68,0.08);z-index:30;
+  }
+  .progress-fill{height:100%;background:var(--green-bright);transition:width .25s;}
+
+  @media (max-width:700px){
+    .two-col{grid-template-columns:1fr;}
+    .index-grid{grid-template-columns:1fr;}
+    .cover p{max-width:100%;}
+  }
+
+  code{
+    background:rgba(122,196,68,0.10);
+    padding:1px 5px;border-radius:4px;
+    font-family:'Consolas',Menlo,monospace;
+    font-size:0.92em;
+    color:var(--code-green);
+  }
+  .code-wrap.small{height:auto;max-height:50%;margin-top:6px;}
+  .code-wrap.small pre.code{max-height:220px;}
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div id="stage"></div>
+
+<div class="nav-zone left" onclick="prevSlide()" title="Anterior"></div>
+<div class="nav-zone right" onclick="nextSlide()" title="Próximo"></div>
+
+<div class="navbar">
+  <div class="navbtn" onclick="prevSlide()">&#8592;</div>
+  <div class="counter" id="counter">1 / 40</div>
+  <div class="navbtn" onclick="nextSlide()">&#8594;</div>
+</div>
+
+<script>
+const DOTS_SVG = `
+<svg class="dots" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dotGlow" cx="100%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#7bc444" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#3d5c28" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="300" fill="url(#dotGlow)"/>
+  __DOTS__
+  <path d="M 60 260 Q 160 200 260 230 T 400 200" stroke="#7bc444" stroke-opacity="0.35" fill="none" stroke-width="1.2"/>
+  <path d="M 90 290 Q 190 230 290 260 T 430 220" stroke="#7bc444" stroke-opacity="0.22" fill="none" stroke-width="1"/>
+</svg>`;
+
+function genDots(){
+  let out = '';
+  const rows = 14, cols = 20;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const x = 400 - c*20 + (r%2?10:0);
+      const y = 300 - r*20;
+      if(x<0||y<0) continue;
+      const dist = Math.sqrt(Math.pow(400-x,2)+Math.pow(300-y,2));
+      const op = Math.max(0, 1 - dist/430);
+      if(op < 0.04) continue;
+      const rad = 1.1 + op*1.6;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(2)}" fill="#8fdb52" fill-opacity="${(op*0.9).toFixed(2)}"/>`;
+    }
+  }
+  return out;
+}
+const DOTS_MARKUP = DOTS_SVG.replace('__DOTS__', genDots());
+</script>
+
+<script>
+const SLIDES = [{"type": "cover", "kicker": "Semana de Projetos de Machine Learning", "title": "Da pessoa ao problema, do problema à solução: o ciclo completo de um projeto de ML", "body": "Antes de escrever uma linha de código, todo bom projeto de Machine Learning passa por cinco etapas conceituais: entender a pessoa, nomear o problema, propor uma ideia, formalizar requisitos e provar que a solução funciona. Este material percorre esse caminho do início ao fim.", "tag": "História do Usuário · Problema · Ideia · Requisitos · Critérios de Aceitação"}, {"type": "content", "eyebrow": "Sumário · Slide 02/40", "title": "A jornada de um projeto de Machine Learning", "html": "<p class='body-line'>Cinco etapas, uma história só: da necessidade humana até a prova de que o sistema funciona. Sem escrever código — o foco aqui é pensar certo antes de construir.</p><div class='index-grid'><div class='idx-item'><span class='n'>01</span><span>O que é uma história de usuário</span></div><div class='idx-item'><span class='n'>02</span><span>Por que começar pela história</span></div><div class='idx-item'><span class='n'>03</span><span>A estrutura: Como / Quero / Para</span></div><div class='idx-item'><span class='n'>04</span><span>Exemplo: a história da Professora Ana</span></div><div class='idx-item'><span class='n'>05</span><span>Boas histórias são pequenas e focadas</span></div><div class='idx-item'><span class='n'>06</span><span>Histórias ruins: o que evitar</span></div><div class='idx-item'><span class='n'>07</span><span>Os 3 Cs — Card, Conversation, Confirmation</span></div><div class='idx-item'><span class='n'>08</span><span>A história como porta de entrada</span></div><div class='idx-item'><span class='n'>09</span><span>O que é o problema</span></div><div class='idx-item'><span class='n'>10</span><span>A dor precisa ser real e observável</span></div><div class='idx-item'><span class='n'>11</span><span>Exemplo de problema detalhado</span></div><div class='idx-item'><span class='n'>12</span><span>Sintoma vs. causa raiz</span></div><div class='idx-item'><span class='n'>13</span><span>Impacto mensurável do problema</span></div><div class='idx-item'><span class='n'>14</span><span>Como descobrir o problema (e os dados)</span></div><div class='idx-item'><span class='n'>15</span><span>Um problema bem escrito</span></div><div class='idx-item'><span class='n'>16</span><span>O problema como base da priorização</span></div><div class='idx-item'><span class='n'>17</span><span>O que é a ideia</span></div><div class='idx-item'><span class='n'>18</span><span>Ideia não é tela nem código pronto</span></div><div class='idx-item'><span class='n'>19</span><span>Exemplo de ideia de solução</span></div><div class='idx-item'><span class='n'>20</span><span>Hipóteses de Machine Learning</span></div><div class='idx-item'><span class='n'>21</span><span>Ideação com alternativas de modelo</span></div><div class='idx-item'><span class='n'>22</span><span>Avaliando se a ideia é boa</span></div><div class='idx-item'><span class='n'>23</span><span>A ideia como ponte</span></div><div class='idx-item'><span class='n'>24</span><span>Exemplo completo de ideação</span></div><div class='idx-item'><span class='n'>25</span><span>O que é um requisito</span></div><div class='idx-item'><span class='n'>26</span><span>Requisito funcional (RF)</span></div><div class='idx-item'><span class='n'>27</span><span>Requisito não funcional (RNF)</span></div><div class='idx-item'><span class='n'>28</span><span>Requisitos de negócio e técnicos</span></div><div class='idx-item'><span class='n'>29</span><span>Requisito bem escrito</span></div><div class='idx-item'><span class='n'>30</span><span>Atributos de um bom requisito</span></div><div class='idx-item'><span class='n'>31</span><span>O perigo das palavras vagas</span></div><div class='idx-item'><span class='n'>32</span><span>Requisito e rastreabilidade</span></div><div class='idx-item'><span class='n'>33</span><span>Critérios de aceitação: quando está pronto</span></div><div class='idx-item'><span class='n'>34</span><span>Formato Given / When / Then</span></div><div class='idx-item'><span class='n'>35</span><span>Casos negativos e de borda</span></div><div class='idx-item'><span class='n'>36</span><span>Validação com stakeholders</span></div><div class='idx-item'><span class='n'>37</span><span>Fechamento: fluxo completo e ética</span></div></div>"}, {"type": "content", "eyebrow": "Visão geral · Slide 03/40", "title": "Da pessoa ao código — e por que essa ordem importa", "html": "\n<p class='body-line'>É tentador começar um projeto de Machine Learning pela pergunta \"qual modelo eu vou usar?\". Mas essa é a <b>última</b> pergunta a se fazer, não a primeira.</p>\n<ul class='steps'>\n  <li><b>História do Usuário</b> — quem precisa de ajuda e por quê.</li>\n  <li><b>Problema</b> — qual dor real justifica o projeto.</li>\n  <li><b>Ideia</b> — que hipótese de solução pode aliviar essa dor.</li>\n  <li><b>Requisitos</b> — o que o sistema precisa fazer, com que qualidade.</li>\n  <li><b>Critérios de Aceitação</b> — como provar que o sistema realmente funciona.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é como construir uma casa. Você não compra tijolos antes de saber quantos cômodos a família precisa. Primeiro entende quem vai morar ali (a pessoa), depois o problema (\"a família não tem onde guardar as bicicletas\"), só então desenha a planta (ideia e requisitos) — e no final, faz a vistoria (critérios de aceitação) antes de entregar as chaves.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 04/40", "title": "O que é uma história de usuário", "html": "\n<p class='body-line'>\"Como [persona], quero [objetivo], para [benefício].\" Essa frase simples é o ponto de partida de qualquer projeto de tecnologia — inclusive de Machine Learning.</p>\n<p class='body-line'>Ela coloca a necessidade no ponto de vista de <b>quem realmente usa o sistema</b>, e não na tecnologia em si. Antes de pensar em algoritmos, pensamos em pessoas.</p>\n<div class='analogia'><b>Analogia:</b> é o convite de uma festa escrito do ponto de vista do convidado (\"quero me divertir e rever amigos\"), não do ponto de vista do buffet (\"vamos servir 200 salgadinhos\"). O buffet é meio; a diversão do convidado é o fim.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 05/40", "title": "Por que começar pela história?", "html": "\n<p class='body-line'>Começar pela história do usuário nos impede de pular direto para a \"solução técnica\" sem entender o problema. O foco passa a ser o <b>valor</b> que queremos entregar, o <b>contexto de uso</b> e o <b>resultado esperado</b> para a pessoa.</p>\n<p class='body-line'>Times técnicos frequentemente caem na armadilha de amar a ferramenta antes de amar o problema — e o resultado é um sistema tecnicamente impressionante que ninguém precisava.</p>\n<div class='analogia'><b>Analogia:</b> é a diferença entre um médico que pergunta \"o que dói?\" antes de receitar remédio, e um médico que já chega empurrando o remédio mais moderno da prateleira. O primeiro cura; o segundo só impressiona.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 06/40", "title": "A estrutura: Como / Quero / Para", "html": "\n<div class='two-col'>\n  <div class='card'>\n    <h3>Como [persona]</h3>\n    <p class='body-line' style='margin:0;'>Identifica quem é o usuário principal. Quem tem o problema? Quem se beneficiará da solução?</p>\n  </div>\n  <div class='card'>\n    <h3>Quero [objetivo]</h3>\n    <p class='body-line' style='margin:0;'>Descreve o que essa pessoa quer fazer ou alcançar. Qual é a necessidade dela?</p>\n  </div>\n</div>\n<div class='card' style='margin-top:14px;'>\n  <h3>Para [benefício]</h3>\n  <p class='body-line' style='margin:0;'>Explica por que essa pessoa quer isso. Qual é o ganho? Qual problema será resolvido ou qual oportunidade será aproveitada?</p>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> pense nas três partes como as respostas de uma entrevista de emprego bem feita: quem é você, o que você quer fazer, e por que isso importa para a empresa. Falta uma dessas respostas e a \"candidatura\" da ideia fica incompleta.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 07/40", "title": "Exemplo prático: a história da Professora Ana", "html": "\n<div class='card'>\n  <h3>História do Usuário</h3>\n  <p class='body-line' style='margin:0;'>\"Como <b>Professora Ana</b>, quero <b>identificar alunos com risco de baixo desempenho em Matemática</b>, para que eu possa <b>oferecer suporte personalizado antes que eles fiquem muito para trás</b>.\"</p>\n</div>\n<p class='body-line' style='margin-top:14px;'>Esse formato é curto, claro e focado no valor que a Professora Ana receberá — não em qual algoritmo será usado. Essa é a história que vamos acompanhar durante todo este material.</p>\n<div class='analogia'><b>Repare:</b> em nenhum momento a história menciona \"Random Forest\" ou \"scikit-learn\". Ela fala de pessoas e resultados. A tecnologia entra depois, como meio — não como ponto de partida.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 08/40", "title": "Boas histórias são pequenas e focadas", "html": "\n<ul class='steps'>\n  <li><b>Pequena:</b> não tenta resolver todos os problemas do mundo de uma vez.</li>\n  <li><b>Específica:</b> descreve uma necessidade clara e um benefício tangível.</li>\n  <li><b>Negociável:</b> é um ponto de partida para uma conversa, não um contrato fechado.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> uma boa história de usuário é como uma porção individual de comida, não o bufê inteiro. Dá para terminar, avaliar e pedir mais se for preciso — em vez de travar o apetite (e o projeto) com um prato grande demais para digerir de uma vez.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 09/40", "title": "Histórias ruins: o que evitar", "html": "\n<div class='two-col'>\n  <div class='card'>\n    <h3>❌ Muito grande</h3>\n    <p class='body-line' style='margin:0;'>\"Como usuário, quero um sistema completo de educação.\" — tenta resolver tudo de uma vez, não dá para nem começar.</p>\n  </div>\n  <div class='card'>\n    <h3>❌ Vaga e irrealista</h3>\n    <p class='body-line' style='margin:0;'>\"Como aluno, quero aprender tudo automaticamente.\" — não diz quem, o quê nem por quê de forma concreta.</p>\n  </div>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> é como pedir a um garçom \"me traz uma comida boa\" — ele não tem por onde começar. Histórias vagas não ajudam a equipe a entender o que precisa ser feito, exatamente como um pedido vago não ajuda a cozinha a preparar o prato certo.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 10/40", "title": "Os 3 Cs: Card, Conversation, Confirmation", "html": "\n<ul class='steps'>\n  <li><b>Card (Cartão):</b> a frase curta da história do usuário — o resumo que cabe em um post-it.</li>\n  <li><b>Conversation (Conversa):</b> a discussão que a equipe tem com o usuário para entender detalhes, nuances e cenários. O que a Professora Ana realmente precisa? Como ela faria isso hoje?</li>\n  <li><b>Confirmation (Confirmação):</b> os critérios de aceitação, que definem quando a história está completa e funcionando corretamente (veremos em detalhe na Etapa 5).</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> o Card é o título do filme no cartaz. A Conversation é assistir ao trailer e conversar sobre o que esperar. A Confirmation é a crítica depois de assistir ao filme inteiro — só aí você sabe se ele realmente entregou o que prometeu.</div>\n"}, {"type": "content", "eyebrow": "Etapa 1 · História do Usuário · Slide 11/40", "title": "A história como porta de entrada do projeto", "html": "\n<p class='body-line'>A história do usuário é a porta de entrada para todo o processo de desenvolvimento. Ela nos leva a entender o problema, pensar em ideias de solução, definir requisitos e, finalmente, testar se entregamos o que foi prometido.</p>\n<div class='analogia'><b>Analogia:</b> é a primeira peça de dominó. Derrube-a fora do lugar, e todas as peças seguintes — problema, ideia, requisitos, validação — também saem tortas. É por isso que investimos tempo para escrevê-la bem antes de seguir em frente.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 12/40", "title": "O que é o problema?", "html": "\n<p class='body-line'>O problema é a dor, a dificuldade ou a perda que justifica a criação de uma solução. No nosso caso, é a razão pela qual a Professora Ana precisa de ajuda.</p>\n<p class='body-line'>Sem um problema claro, o projeto de ML pode se tornar uma coleção de códigos sem direção — tecnicamente correto, mas sem propósito.</p>\n<div class='analogia'><b>Analogia:</b> o problema é o motivo pelo qual alguém liga para o encanador. Sem um cano vazando (o problema), não faz sentido nenhum chamar alguém para consertar — por melhor que seja a caixa de ferramentas (a tecnologia).</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 13/40", "title": "A dor precisa ser real e observável", "html": "\n<p class='body-line'>A dor precisa ser algo que realmente acontece, que pode ser observado e que se repete. Não basta ser uma opinião isolada de uma única pessoa em um único dia.</p>\n<p class='body-line'>Para a Professora Ana, a dor é real: ela vê alunos com dificuldades, mas muitas vezes tarde demais para agir.</p>\n<div class='analogia'><b>Analogia:</b> é a diferença entre um médico tratar um sintoma que aparece nos exames repetidamente, e tratar uma queixa que o paciente sentiu \"uma vez, há muito tempo, talvez\". A primeira merece um tratamento; a segunda merece mais observação antes de qualquer ação.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 14/40", "title": "Exemplo: o problema da Professora Ana", "html": "\n<ul class='steps'>\n  <li><b>Dor:</b> alunos com dificuldades em Matemática são identificados apenas após as provas, quando já é difícil reverter o quadro.</li>\n  <li><b>Impacto:</b> notas baixas, desmotivação dos alunos, aumento da necessidade de recuperação e, em casos extremos, até evasão escolar.</li>\n  <li><b>Causa raiz:</b> a Professora Ana tem muitos alunos e é difícil monitorar o desempenho individual de cada um em tempo real, considerando todas as variáveis (participação, tarefas, testes pequenos).</li>\n</ul>\n<div class='analogia'><b>Por que separar assim:</b> descrever dor, impacto e causa raiz separadamente evita confundir \"o que dói\" com \"por que dói\" — uma confusão que leva a soluções que tratam o sintoma errado.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 15/40", "title": "Sintoma vs. causa raiz", "html": "\n<p class='body-line'>É importante diferenciar o sintoma da causa raiz. <b>Notas baixas são um sintoma.</b> A <b>causa raiz</b> pode ser a dificuldade de identificação precoce. Nossa solução de ML deve atacar a causa raiz, não apenas o sintoma.</p>\n<div class='analogia'><b>Analogia:</b> febre é um sintoma; a infecção é a causa raiz. Um remédio que só baixa a febre sem tratar a infecção traz alívio temporário — e o problema volta, muitas vezes pior. Um bom projeto de ML mira a infecção, não o termômetro.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 16/40", "title": "Impacto mensurável do problema", "html": "\n<p class='body-line'>Um bom problema tem consequências que podemos medir. Para a escola, o impacto pode ser dividido em três níveis:</p>\n<div class='two-col'>\n  <div class='card'>\n    <h3>Institucional</h3>\n    <p class='body-line' style='margin:0;'>Queda na média geral da turma, aumento da taxa de reprovação.</p>\n  </div>\n  <div class='card'>\n    <h3>Usuário</h3>\n    <p class='body-line' style='margin:0;'>Estresse, frustração e perda de interesse na matéria — para alunos e professores.</p>\n  </div>\n</div>\n<div class='card' style='margin-top:14px;'>\n  <h3>Operação</h3>\n  <p class='body-line' style='margin:0;'>Mais tempo gasto em recuperação, menos tempo para avançar no conteúdo.</p>\n</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 17/40", "title": "Como descobrir o problema (e os dados!)", "html": "\n<p class='body-line'>Para entender o problema e coletar dados, usamos técnicas simples e diretas:</p>\n<ul class='steps'>\n  <li><b>Entrevistas:</b> conversar com professores, alunos e coordenadores.</li>\n  <li><b>Observação:</b> ver como as aulas e as avaliações acontecem na prática.</li>\n  <li><b>Análise de dados existentes:</b> notas de provas passadas, frequência, entrega de tarefas, participação em sala — estes serão os dados para o nosso modelo de ML!</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é como um detetive investigando um caso: entrevista testemunhas, observa a cena e examina evidências. Os \"dados de treino\" do nosso modelo nada mais são do que as evidências coletadas nessa investigação.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 18/40", "title": "Um problema bem escrito", "html": "\n<div class='card'>\n  <h3>Problema Bem Escrito</h3>\n  <p class='body-line' style='margin:0;'>\"Professores têm dificuldade em identificar precocemente alunos com risco de baixo desempenho em Matemática, resultando em intervenções tardias e impacto negativo nas notas e motivação dos estudantes.\"</p>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>O que torna essa frase boa:</b> ela é clara (dá para entender de primeira), concisa (sem enrolação) e conecta diretamente causa (dificuldade de identificação precoce) e consequência (notas e motivação) — como uma manchete de jornal bem escrita.</div>\n"}, {"type": "content", "eyebrow": "Etapa 2 · Problema · Slide 19/40", "title": "O problema como base da priorização", "html": "\n<p class='body-line'>Problemas com maior <b>impacto</b> e <b>frequência</b> (como o baixo desempenho escolar, que afeta muitos alunos todo semestre) tendem a ser priorizados sobre problemas raros ou de baixo impacto.</p>\n<p class='body-line'>É por isso que a análise preditiva é tão valiosa aqui: ela nos ajuda a agir <b>antes</b> que o problema se agrave, em vez de apenas reagir depois que ele já causou dano.</p>\n<div class='analogia'><b>Analogia:</b> um hospital prioriza tratar uma doença comum que afeta milhares de pessoas antes de investir todo o orçamento em uma condição rara que afeta poucas. Impacto × frequência é a régua que decide por onde começar.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 20/40", "title": "O que é a ideia?", "html": "\n<p class='body-line'>Com o problema bem claro, é hora de pensar em como o Machine Learning pode ajudar. A <b>ideia</b> é uma hipótese de solução — um caminho que acreditamos que pode resolver a dor identificada.</p>\n<p class='body-line'>Ainda não é um requisito técnico detalhado; é uma <b>direção de valor</b>. Para a Professora Ana, a ideia é usar inteligência artificial para prever o futuro dos alunos.</p>\n<div class='analogia'><b>Analogia:</b> se o problema é \"a casa está bagunçada\", a ideia é \"vamos organizar por categorias, como no método de arrumação japonês\" — ainda não é a planilha detalhada de quem guarda o quê onde (isso vem nos requisitos).</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 21/40", "title": "Ideia não é tela nem código pronto", "html": "\n<p class='body-line'>É importante que a ideia não comece pela interface do programa ou pelo código. Primeiro, pensamos no <b>valor</b> que a solução entregará.</p>\n<p class='body-line'>A pergunta certa não é \"como vai ser a tela?\" — é \"como o Machine Learning pode ajudar a Professora Ana a tomar decisões melhores?\"</p>\n<div class='analogia' style='border-left:3px solid #d8b36a;padding-left:10px;'><b style='color:#d8b36a;'>Armadilha comum:</b> equipes empolgadas com tecnologia pulam direto para \"vamos fazer um dashboard bonito com gráficos interativos\" antes mesmo de confirmar que o problema exige um dashboard. A forma vem depois da função.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 22/40", "title": "Exemplo de ideia: sistema preditivo de desempenho", "html": "\n<ul class='steps'>\n  <li>Desenvolver um sistema de análise preditiva que, com base em dados históricos de alunos (notas de testes, frequência, participação, entrega de tarefas), preveja quais alunos têm alta probabilidade de baixo desempenho na próxima avaliação de Matemática.</li>\n  <li>Apresentar uma lista de alunos em risco para a Professora Ana, com uma indicação do nível de risco.</li>\n</ul>\n<div class='analogia'><b>Note a linguagem:</b> a ideia ainda fala em \"prever\" e \"apresentar uma lista\" — não em \"usar RandomForestClassifier com n_estimators=100\". O algoritmo específico é uma decisão técnica posterior, não parte da ideia.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 23/40", "title": "Hipóteses de Machine Learning", "html": "\n<p class='body-line'>Uma boa ideia em ML nasce como uma <b>hipótese testável</b>, no formato \"Se... então...\":</p>\n<div class='card'>\n  <h3>Hipótese</h3>\n  <p class='body-line' style='margin:0;'>\"<b>Se</b> usarmos um modelo de Machine Learning para analisar dados de desempenho contínuo dos alunos, <b>então</b> conseguiremos prever com antecedência quais alunos precisarão de suporte extra, reduzindo o número de notas baixas e aumentando a motivação.\"</p>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> é a mesma lógica do método científico que aprendemos na escola — uma hipótese que pode, no futuro, ser confirmada ou refutada por evidências (nesse caso, pelos resultados reais do modelo).</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 24/40", "title": "Ideação: diferentes famílias de modelo para a mesma ideia", "html": "\n<p class='body-line'>Para a mesma ideia, existem diferentes <b>famílias</b> de modelos de Machine Learning que poderiam ser usadas — cada uma com características próprias:</p>\n<ul class='steps'>\n  <li><b>Regressão Linear:</b> para prever uma nota exata (um número contínuo). Bom ponto de partida para entender a relação entre variáveis.</li>\n  <li><b>Árvore de Decisão:</b> toma decisões baseadas em regras simples (\"se a frequência for menor que X e a nota da tarefa for menor que Y, então o risco é alto\"). Fácil de entender.</li>\n  <li><b>Random Forest:</b> uma \"floresta\" de árvores de decisão que combina a sabedoria de várias árvores. Mais robusto e preciso, ótimo contra \"decoreba\" (overfitting).</li>\n  <li><b>Regressão Logística:</b> classifica em duas categorias (\"em risco\" ou \"não em risco\") e entrega uma probabilidade.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é como escolher entre pedir opinião a uma única pessoa muito experiente (Árvore de Decisão), a um comitê de várias pessoas que votam (Random Forest), ou a um estatístico que calcula uma chance precisa (Regressão Logística). Todos podem \"resolver o problema\" — a escolha depende do contexto.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 25/40", "title": "Avaliando se a ideia é boa", "html": "\n<ul class='steps'>\n  <li><b>Valor para o usuário:</b> a Professora Ana realmente precisa disso? Vai ajudá-la a ensinar melhor?</li>\n  <li><b>Viabilidade técnica:</b> temos os dados necessários? Podemos construir isso com as ferramentas disponíveis?</li>\n  <li><b>Custo (tempo/esforço):</b> quanto tempo e esforço levaremos para construir esse modelo?</li>\n  <li><b>Impacto:</b> quanto isso pode melhorar de fato o desempenho dos alunos?</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é o mesmo checklist mental de alguém avaliando se vale a pena reformar a cozinha: \"eu realmente uso essa cozinha? tenho o dinheiro e o pedreiro disponíveis? quanto tempo vai levar? vai valer o incômodo?\" — quatro perguntas simples que evitam decisões impulsivas.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 26/40", "title": "A ideia como ponte", "html": "\n<p class='body-line'>A ideia é a ponte que conecta o <b>problema</b> (alunos com baixo desempenho identificados tarde) aos <b>requisitos</b> (o que o sistema precisa fazer).</p>\n<p class='body-line'>Sem essa ponte, a equipe pode ir direto do problema para o código, sem clareza — construindo algo que não atende à necessidade real.</p>\n<div class='analogia'><b>Analogia:</b> é a ponte entre a margem do \"eu sei o que dói\" e a margem do \"eu sei exatamente o que construir\". Atravessar sem essa ponte é like tentar pular o rio — algumas vezes até dá certo, mas na maioria das vezes você cai na água.</div>\n"}, {"type": "content", "eyebrow": "Etapa 3 · Ideia · Slide 27/40", "title": "Exemplo completo de ideação", "html": "\n<ul class='steps'>\n  <li><b>Problema:</b> professores identificam alunos com baixo desempenho tardiamente.</li>\n  <li><b>Ideia:</b> criar um sistema preditivo de ML que alerte sobre alunos em risco.</li>\n  <li><b>Valor:</b> reduzir notas baixas, aumentar a motivação dos alunos e permitir intervenções pedagógicas proativas.</li>\n</ul>\n<div class='analogia'><b>Neste ponto da jornada:</b> já sabemos quem ajudamos (Professora Ana), qual é a dor (identificação tardia) e qual caminho tomar (sistema preditivo). Falta apenas formalizar exatamente o que o sistema precisa fazer — é isso que os requisitos resolvem, na próxima etapa.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 28/40", "title": "O que é um requisito?", "html": "\n<p class='body-line'>Um requisito é a <b>formalização</b> da necessidade que o sistema deve satisfazer. No nosso caso, é o que o sistema preditivo de desempenho escolar precisa ter para ser útil para a Professora Ana.</p>\n<p class='body-line'>A norma <b>ISO/IEC/IEEE 29148</b> nos ensina que requisitos devem ser claros, verificáveis e rastreáveis.</p>\n<div class='analogia'><b>Analogia:</b> se a ideia é \"vamos reformar a cozinha\", o requisito é a lista detalhada de tarefas do pedreiro: \"instalar 6 armários\", \"trocar a pia por uma de granito\", \"a bancada deve suportar até 50kg\". É a lista de tarefas que transforma uma intenção em algo construível.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 29/40", "title": "Requisito Funcional (RF) — o que o sistema FAZ", "html": "\n<p class='body-line'>Requisitos funcionais descrevem as ações e funcionalidades que o sistema deve executar. Eles respondem à pergunta: <b>\"O que o sistema faz?\"</b></p>\n<ul class='steps'>\n  <li><b>RF1:</b> o sistema deve carregar dados históricos de desempenho dos alunos (notas, frequência, tarefas).</li>\n  <li><b>RF2:</b> o sistema deve treinar um modelo de Machine Learning para prever o risco de baixo desempenho.</li>\n  <li><b>RF3:</b> o sistema deve classificar cada aluno como \"em risco\" ou \"não em risco\" de baixo desempenho.</li>\n  <li><b>RF4:</b> o sistema deve gerar um relatório com a lista de alunos \"em risco\", incluindo nome e probabilidade de risco.</li>\n</ul>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 30/40", "title": "Requisito Não Funcional (RNF) — como o sistema FAZ", "html": "\n<p class='body-line'>Requisitos não funcionais descrevem as <b>qualidades</b>, restrições ou características de desempenho do sistema. Eles respondem à pergunta: <b>\"Como o sistema faz isso?\"</b></p>\n<ul class='steps'>\n  <li><b>RNF1:</b> o modelo preditivo deve ter uma acurácia mínima definida na identificação de alunos em risco.</li>\n  <li><b>RNF2:</b> o sistema deve processar a previsão para toda a turma em poucos segundos.</li>\n  <li><b>RNF3:</b> o relatório de risco deve ser gerado em um formato de fácil visualização.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> se o RF é \"o carro deve me levar de um ponto a outro\", o RNF é \"o carro deve fazer isso gastando menos de 8 litros a cada 100km e em menos de 40 minutos\". Mesma função, padrão de qualidade diferente.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 31/40", "title": "Requisitos de Negócio e Requisitos Técnicos", "html": "\n<div class='two-col'>\n  <div class='card'>\n    <h3>Requisito de Negócio (RN)</h3>\n    <p class='body-line' style='margin:0;'>Define as regras e políticas que controlam o comportamento permitido do sistema, alinhadas aos objetivos da escola.</p>\n    <p class='body-line' style='margin:8px 0 0 0;color:var(--green-bright);'>Ex: a previsão de risco deve ser baseada nos últimos meses de atividade do aluno.</p>\n  </div>\n  <div class='card'>\n    <h3>Requisito Técnico (RT)</h3>\n    <p class='body-line' style='margin:0;'>Detalha as dependências, integrações e tecnologias necessárias para construir e operar o sistema.</p>\n    <p class='body-line' style='margin:8px 0 0 0;color:var(--green-bright);'>Ex: o código-fonte deve ser escrito em uma linguagem e versão específicas.</p>\n  </div>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> requisitos de negócio são as \"regras da casa\" (horário de silêncio, quem pode usar o quê); requisitos técnicos são as especificações de engenharia (voltagem da tomada, tipo de cano). Ambos são necessários, mas respondem perguntas diferentes.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 32/40", "title": "Um requisito bem escrito é claro e único", "html": "\n<p class='body-line'>Um bom requisito é escrito de forma clara, concisa e deve expressar <b>uma única ideia</b>. Evite usar \"e\" para acumular várias funcionalidades em um só requisito — cada requisito deve ser uma unidade testável.</p>\n<div class='two-col'>\n  <div class='card' style='border-color:rgba(216,179,106,0.4);'>\n    <h3 style='color:#d8b36a;'>❌ Ruim</h3>\n    <p class='body-line' style='margin:0;'>\"O sistema deve carregar dados <b>e</b> treinar o modelo <b>e</b> gerar o relatório.\"</p>\n  </div>\n  <div class='card'>\n    <h3>✅ Melhor</h3>\n    <p class='body-line' style='margin:0;'>Dividir em RF1 (carregar dados), RF2 (treinar modelo) e RF4 (gerar relatório) — cada um testável separadamente.</p>\n  </div>\n</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 33/40", "title": "Atributos de um bom requisito", "html": "\n<ul class='steps'>\n  <li><b>Correto:</b> descreve algo que o sistema realmente precisa fazer.</li>\n  <li><b>Claro:</b> não deixa margem para interpretações diferentes.</li>\n  <li><b>Completo:</b> contém todas as informações necessárias.</li>\n  <li><b>Consistente:</b> não contradiz outros requisitos.</li>\n  <li><b>Verificável:</b> pode ser testado para confirmar se foi implementado corretamente.</li>\n  <li><b>Modificável:</b> pode ser alterado sem causar grandes impactos em outros requisitos.</li>\n  <li><b>Rastreável:</b> pode ser ligado à sua origem (história do usuário) e a testes.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> pense nesses sete atributos como uma checklist de qualidade de uma receita de bolo publicada: os ingredientes estão certos, claros, completos, não se contradizem, dá para testar se o bolo cresceu, dá para ajustar uma receita sem estragar as outras, e dá para saber de qual livro ela veio.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 34/40", "title": "O perigo das palavras vagas (requisito ambíguo)", "html": "\n<p class='body-line'>Evite termos como <i>\"rápido\"</i>, <i>\"intuitivo\"</i>, <i>\"fácil\"</i> ou <i>\"simples\"</i> sem uma definição clara. Para um requisito ser verificável, esses termos precisam virar <b>métricas ou critérios observáveis</b>.</p>\n<div class='two-col'>\n  <div class='card' style='border-color:rgba(216,179,106,0.4);'>\n    <h3 style='color:#d8b36a;'>❌ Ambíguo</h3>\n    <p class='body-line' style='margin:0;'>\"O sistema deve ser rápido.\"</p>\n  </div>\n  <div class='card'>\n    <h3>✅ Verificável</h3>\n    <p class='body-line' style='margin:0;'>\"O sistema deve processar a previsão para toda a turma em menos de 5 segundos.\"</p>\n  </div>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> \"rápido\" é como pedir a alguém para \"chegar logo\" sem dizer a que horas — cada pessoa vai interpretar de um jeito. Um número (5 segundos, 90% de acurácia) elimina a ambiguidade e permite testar de verdade.</div>\n"}, {"type": "content", "eyebrow": "Etapa 4 · Requisitos · Slide 35/40", "title": "Requisito e rastreabilidade: conectando as peças", "html": "\n<p class='body-line'>A rastreabilidade é a capacidade de seguir um requisito desde sua <b>origem</b> (história do usuário) até sua <b>implementação e teste</b>. Isso ajuda a entender o impacto de mudanças e garantir que tudo foi coberto.</p>\n<div class='card'>\n  <h3>Exemplo</h3>\n  <p class='body-line' style='margin:0;'><b>Requisito (RF3):</b> classificar cada aluno como \"em risco\" ou \"não em risco\".<br><b>Origem:</b> história da Professora Ana (identificar alunos com risco).<br><b>Justificativa:</b> atende diretamente ao objetivo de intervenção precoce.</p>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> é o fio que liga cada botão de uma roupa ao molde original do estilista. Se alguém perguntar \"por que esse botão está aqui?\", você consegue voltar até o desenho original e explicar — em vez de responder \"não sei, sempre foi assim\".</div>\n"}, {"type": "content", "eyebrow": "Etapa 5 · Critérios de Aceitação · Slide 36/40", "title": "Critérios de aceitação: quando o trabalho está pronto?", "html": "\n<p class='body-line'>Os critérios de aceitação são a forma de saber se o nosso sistema de Machine Learning realmente funciona como esperado e atende à necessidade da Professora Ana.</p>\n<p class='body-line'>Eles transformam a <b>intenção</b> em <b>condições testáveis</b> — são a \"prova\" de que entregamos o valor prometido lá na história do usuário.</p>\n<div class='analogia'><b>Analogia:</b> é a vistoria final de um apartamento reformado. Não basta o pedreiro dizer \"terminei\" — existe uma lista de itens específicos a conferir (torneira sem vazamento, tomadas funcionando, portas fechando direito) antes de aceitar a obra como concluída.</div>\n"}, {"type": "content", "eyebrow": "Etapa 5 · Critérios de Aceitação · Slide 37/40", "title": "O formato Given / When / Then (BDD/Gherkin)", "html": "\n<p class='body-line'>Para escrever critérios de aceitação de forma clara e testável, usamos o formato BDD (Behavior-Driven Development), conhecido como <b>Gherkin</b>:</p>\n<ul class='steps'>\n  <li><b>Given (Dado):</b> descreve o contexto inicial ou o estado do sistema.</li>\n  <li><b>When (Quando):</b> descreve a ação que o usuário (ou o sistema) realiza.</li>\n  <li><b>Then (Então):</b> descreve o resultado esperado ou a mudança no estado do sistema.</li>\n</ul>\n<div class='code-wrap small'><pre class='code' style='color:var(--code-green);'><span class='cm'># Exemplo para RF3 (Classificação de Alunos)</span>\nCenário: Classificar aluno em risco de baixo desempenho\n  Dado que o modelo foi treinado com sucesso\n  E dado que um novo aluno possui notas baixas e pouca frequência\n  Quando o sistema avalia o desempenho do aluno\n  Então o sistema deve classificar o aluno como \"em risco\"\n  E o relatório deve incluir o nome do aluno com essa classificação</pre></div>\n<div class='analogia'><b>Analogia:</b> é o roteiro de uma cena de teatro: \"dado\" é o cenário montado, \"quando\" é a fala do ator, \"então\" é a reação esperada da plateia. Se a cena não seguir o roteiro, algo está errado.</div>\n"}, {"type": "content", "eyebrow": "Etapa 5 · Critérios de Aceitação · Slide 38/40", "title": "Casos negativos e de borda", "html": "\n<p class='body-line'>É crucial incluir critérios de aceitação para <b>casos negativos</b> ou de exceção. Isso garante que o sistema se comporte corretamente mesmo em situações inesperadas — não só no \"caminho feliz\".</p>\n<div class='code-wrap small'><pre class='code' style='color:var(--code-green);'><span class='cm'># Caso Negativo para RF3</span>\nCenário: Classificar aluno sem risco de baixo desempenho\n  Dado que o modelo foi treinado com sucesso\n  E dado que um novo aluno possui notas altas e alta frequência\n  Quando o sistema avalia o desempenho do aluno\n  Então o sistema deve classificar o aluno como \"não em risco\"\n  E o relatório NÃO deve incluir esse aluno na lista de risco</pre></div>\n<div class='analogia'><b>Analogia:</b> testar só o \"caminho feliz\" é como testar um guarda-chuva apenas em dia de sol. Só testando também na chuva (o caso de exceção) você descobre se ele realmente cumpre a promessa.</div>\n"}, {"type": "content", "eyebrow": "Etapa 5 · Critérios de Aceitação · Slide 39/40", "title": "Validação com stakeholders e ciclo de feedback", "html": "\n<p class='body-line'>Os requisitos e critérios de aceitação devem ser revisados e validados com as pessoas interessadas no projeto (stakeholders) — como a Professora Ana e a coordenação da escola. Isso reduz retrabalho, evita mal-entendidos e garante que estamos construindo <b>a coisa certa</b>.</p>\n<p class='body-line'>Além disso, um modelo de Machine Learning não é algo que se constrói uma vez e se esquece: o desempenho dos alunos pode mudar, e o modelo precisa ser <b>reavaliado e retreinado periodicamente</b> para continuar preciso e útil.</p>\n<div class='analogia'><b>Analogia:</b> validar com o stakeholder é provar a comida com o cliente antes de servir para todos os convidados — e o ciclo de feedback contínuo é o chef provando o prato de novo a cada nova safra de ingredientes, porque o sabor de um tomate muda com a estação.</div>\n"}, {"type": "cover", "kicker": "Fechamento", "title": "Da pessoa à validação: um ciclo, não uma linha reta", "body": "Este material percorreu história do usuário, problema, ideia, requisitos e critérios de aceitação — o esqueleto conceitual de qualquer projeto sério de Machine Learning. Lembre-se: rastreabilidade conecta cada peça de volta à pessoa que originou o pedido, validação contínua mantém o sistema honesto ao longo do tempo, e ética e privacidade devem acompanhar cada decisão sobre dados de pessoas reais. Machine Learning não é sobre código — é sobre resolver problemas reais, de forma responsável.", "tag": "História do Usuário · Problema · Ideia · Requisitos · Critérios de Aceitação · Ética"}];
+
+function buildSlideEl(s, idx){
+  const el = document.createElement('div');
+  el.className = 'slide';
+  el.innerHTML = DOTS_MARKUP;
+
+  if(s.type === 'cover'){
+    const wrap = document.createElement('div');
+    wrap.className = 'cover';
+    wrap.innerHTML = `
+      <div class="kicker">${s.kicker}</div>
+      <h1>${s.title}</h1>
+      <p>${s.body}</p>
+      <div class="tag">${s.tag}</div>
+    `;
+    el.appendChild(wrap);
+  } else if(s.type === 'content'){
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div class="eyebrow">${s.eyebrow}</div>
+      <h1 class="title">${s.title}</h1>
+      ${s.html}
+    `;
+    el.appendChild(wrap);
+  }
+
+  const pn = document.createElement('div');
+  pn.className = 'pagenum';
+  pn.textContent = (idx+1) + ' / ' + SLIDES.length;
+  el.appendChild(pn);
+
+  return el;
+}
+
+let current = 0;
+const stage = document.getElementById('stage');
+const slideEls = SLIDES.map((s,i)=>{
+  const el = buildSlideEl(s,i);
+  stage.appendChild(el);
+  return el;
+});
+
+function render(){
+  slideEls.forEach((el,i)=>{
+    el.classList.toggle('active', i===current);
+  });
+  document.getElementById('counter').textContent = (current+1) + ' / ' + SLIDES.length;
+  document.getElementById('progressFill').style.width = ((current+1)/SLIDES.length*100) + '%';
+}
+function nextSlide(){
+  if(current < SLIDES.length-1){ current++; render(); }
+}
+function prevSlide(){
+  if(current > 0){ current--; render(); }
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ nextSlide(); e.preventDefault(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ prevSlide(); e.preventDefault(); }
+  if(e.key === 'Home'){ current=0; render(); }
+  if(e.key === 'End'){ current=SLIDES.length-1; render(); }
+});
+
+let touchStartX = null;
+document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(touchStartX===null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(dx > 50) prevSlide();
+  else if(dx < -50) nextSlide();
+  touchStartX = null;
+});
+
+render();
+</script>
+
+</body>
+</html>

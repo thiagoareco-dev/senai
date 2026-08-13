@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ampliando o Escopo de Soluções — Scikit-learn</title>
+<style>
+  :root{
+    --bg:#141414;
+    --bg-deep:#0e0f0e;
+    --panel:#131412;
+    --border:#2c4a1c;
+    --border-glow:#6a9d39;
+    --green:#7bc444;
+    --green-bright:#8fdb52;
+    --green-dim:#3d5c28;
+    --code-green:#8fbf6a;
+    --code-comment:#5c7a49;
+    --code-string:#d8b36a;
+    --code-kw:#7aa8d8;
+    --code-num:#c98fd8;
+    --text:#c9c9c7;
+    --text-dim:#8b8b88;
+    --white:#f2f2f0;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:#000;
+    font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+    overflow:hidden;
+  }
+  #stage{
+    width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:#000;
+  }
+  .slide{
+    position:relative;
+    width:min(92vw, 155vh);
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(ellipse at 8% 8%, rgba(40,80,20,0.35), transparent 40%),
+      linear-gradient(135deg, #171c15 0%, #101210 40%, #0c0d0c 100%);
+    border:1.5px solid var(--border-glow);
+    border-radius:22px;
+    box-shadow:
+      0 0 0 1px rgba(122,196,68,0.08),
+      0 0 40px rgba(90,160,50,0.12),
+      inset 0 0 60px rgba(0,0,0,0.5);
+    overflow:hidden;
+    display:none;
+    padding:clamp(20px,3.6vw,48px) clamp(24px,4vw,56px);
+    color:var(--text);
+  }
+  .slide.active{display:block;}
+
+  /* dot wave pattern bottom-right, like reference template */
+  .dots{
+    position:absolute;
+    right:-40px;bottom:-40px;
+    width:56%;height:70%;
+    pointer-events:none;
+    opacity:0.9;
+  }
+
+  .eyebrow{
+    font-size:clamp(10px,1vw,13px);
+    letter-spacing:3px;
+    color:var(--green);
+    font-weight:700;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    opacity:0.85;
+  }
+  h1.title{
+    font-size:clamp(20px,2.6vw,34px);
+    color:var(--green-bright);
+    font-weight:800;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    margin:0 0 clamp(14px,2vw,22px) 0;
+    text-shadow:0 0 18px rgba(120,200,70,0.25);
+  }
+  .subtitle{
+    color:var(--white);
+    font-size:clamp(13px,1.3vw,17px);
+    margin-bottom:14px;
+    line-height:1.5;
+    max-width:92%;
+  }
+  p.body-line{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.55;
+    color:var(--text);
+    margin:0 0 10px 0;
+    max-width:96%;
+  }
+  .analogia{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.5;
+    margin:6px 0 16px 0;
+    color:var(--text);
+  }
+  .analogia b{color:var(--green-bright);}
+  .label-strong{color:var(--green-bright);font-weight:700;}
+
+  .steps{
+    list-style:none;
+    margin:8px 0 0 0;
+    padding:0;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    font-size:clamp(11.5px,1.05vw,14px);
+    line-height:1.5;
+    color:var(--text);
+    margin-bottom:7px;
+    padding-left:30px;
+    position:relative;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;left:0;top:-1px;
+    width:20px;height:20px;
+    border:1px solid var(--border-glow);
+    border-radius:50%;
+    color:var(--green-bright);
+    font-size:11px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(122,196,68,0.06);
+  }
+  .steps li b{color:var(--white);}
+
+  .two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:clamp(18px,2.5vw,36px);
+  }
+  .card{
+    border:1px solid rgba(122,196,68,0.25);
+    background:rgba(122,196,68,0.04);
+    border-radius:12px;
+    padding:clamp(10px,1.4vw,16px);
+  }
+  .card h3{
+    margin:0 0 8px 0;
+    color:var(--green-bright);
+    font-size:clamp(11px,1.05vw,14px);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  pre.code{
+    margin:10px 0 0 0;
+    background:#0b0c0a;
+    border:1px solid rgba(122,196,68,0.22);
+    border-radius:10px;
+    padding:clamp(10px,1.4vw,16px);
+    overflow-y:auto;
+    max-height:100%;
+    font-family:'Consolas','SFMono-Regular',Menlo,monospace;
+    font-size:clamp(9.5px,0.85vw,12.5px);
+    line-height:1.55;
+    color:var(--code-green);
+    white-space:pre;
+  }
+  pre.code::-webkit-scrollbar{width:8px;}
+  pre.code::-webkit-scrollbar-thumb{background:var(--border-glow);border-radius:6px;}
+  .cm{color:var(--code-comment);}
+  .st{color:var(--code-string);}
+  .kw{color:var(--code-kw);}
+  .nm{color:var(--code-num);}
+
+  .code-wrap{height:calc(100% - 118px);}
+
+  .footer-badge{
+    position:absolute;
+    bottom:14px;left:clamp(24px,4vw,56px);
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .pagenum{
+    position:absolute;
+    bottom:12px;right:20px;
+    font-size:11px;
+    color:var(--green-bright);
+    font-weight:700;
+    z-index:5;
+  }
+
+  /* cover slide */
+  .cover{
+    display:flex;flex-direction:column;justify-content:center;height:100%;
+  }
+  .cover .kicker{color:var(--green);letter-spacing:4px;font-size:clamp(10px,1vw,13px);text-transform:uppercase;font-weight:700;margin-bottom:16px;}
+  .cover h1{
+    font-size:clamp(26px,4.2vw,52px);
+    color:var(--green-bright);
+    line-height:1.15;
+    margin:0 0 18px 0;
+    font-weight:800;
+    text-shadow:0 0 24px rgba(120,200,70,0.3);
+  }
+  .cover p{
+    font-size:clamp(13px,1.3vw,17px);
+    color:var(--text);
+    max-width:70%;
+    line-height:1.6;
+  }
+  .cover .tag{
+    display:inline-block;margin-top:22px;
+    border:1px solid var(--border-glow);
+    color:var(--green-bright);
+    padding:6px 16px;border-radius:30px;
+    font-size:12px;letter-spacing:1px;
+  }
+
+  .index-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:8px 30px;
+    margin-top:10px;
+  }
+  .index-grid .idx-item{
+    font-size:clamp(11.5px,1.1vw,14px);
+    color:var(--text);
+    padding:7px 0;
+    border-bottom:1px dashed rgba(122,196,68,0.2);
+    display:flex;gap:10px;
+  }
+  .index-grid .idx-item span.n{color:var(--green-bright);font-weight:700;min-width:20px;}
+
+  .table-mini{width:100%;border-collapse:collapse;margin-top:8px;}
+  .table-mini th,.table-mini td{
+    text-align:left;padding:6px 8px;
+    font-size:clamp(10.5px,0.95vw,13px);
+    border-bottom:1px solid rgba(122,196,68,0.15);
+    color:var(--text);
+  }
+  .table-mini th{color:var(--green-bright);text-transform:uppercase;font-size:10.5px;letter-spacing:0.5px;}
+
+  /* nav controls */
+  .nav-zone{position:fixed;top:0;bottom:0;width:20%;z-index:20;cursor:pointer;}
+  .nav-zone.left{left:0;}
+  .nav-zone.right{right:0;}
+  .navbar{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;
+    background:rgba(10,14,10,0.85);
+    border:1px solid var(--border-glow);
+    padding:8px 16px;border-radius:30px;
+    z-index:30;
+    backdrop-filter:blur(6px);
+  }
+  .navbtn{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--border-glow);
+    background:rgba(122,196,68,0.08);
+    color:var(--green-bright);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:16px;user-select:none;
+    transition:background .15s;
+  }
+  .navbtn:hover{background:rgba(122,196,68,0.22);}
+  .counter{color:var(--text);font-size:12.5px;min-width:56px;text-align:center;letter-spacing:0.5px;}
+  .progress-track{
+    position:fixed;top:0;left:0;height:3px;width:100%;
+    background:rgba(122,196,68,0.08);z-index:30;
+  }
+  .progress-fill{height:100%;background:var(--green-bright);transition:width .25s;}
+
+  @media (max-width:700px){
+    .two-col{grid-template-columns:1fr;}
+    .index-grid{grid-template-columns:1fr;}
+    .cover p{max-width:100%;}
+  }
+
+  code{
+    background:rgba(122,196,68,0.10);
+    padding:1px 5px;border-radius:4px;
+    font-family:'Consolas',Menlo,monospace;
+    font-size:0.92em;
+    color:var(--code-green);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div id="stage"></div>
+
+<div class="nav-zone left" onclick="prevSlide()" title="Anterior"></div>
+<div class="nav-zone right" onclick="nextSlide()" title="Próximo"></div>
+
+<div class="navbar">
+  <div class="navbtn" onclick="prevSlide()">&#8592;</div>
+  <div class="counter" id="counter">1 / 40</div>
+  <div class="navbtn" onclick="nextSlide()">&#8594;</div>
+</div>
+
+<script>
+const DOTS_SVG = `
+<svg class="dots" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dotGlow" cx="100%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#7bc444" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#3d5c28" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="300" fill="url(#dotGlow)"/>
+  __DOTS__
+  <path d="M 60 260 Q 160 200 260 230 T 400 200" stroke="#7bc444" stroke-opacity="0.35" fill="none" stroke-width="1.2"/>
+  <path d="M 90 290 Q 190 230 290 260 T 430 220" stroke="#7bc444" stroke-opacity="0.22" fill="none" stroke-width="1"/>
+</svg>`;
+
+function genDots(){
+  let out = '';
+  const rows = 14, cols = 20;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const x = 400 - c*20 + (r%2?10:0);
+      const y = 300 - r*20;
+      if(x<0||y<0) continue;
+      const dist = Math.sqrt(Math.pow(400-x,2)+Math.pow(300-y,2));
+      const op = Math.max(0, 1 - dist/430);
+      if(op < 0.04) continue;
+      const rad = 1.1 + op*1.6;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(2)}" fill="#8fdb52" fill-opacity="${(op*0.9).toFixed(2)}"/>`;
+    }
+  }
+  return out;
+}
+const DOTS_MARKUP = DOTS_SVG.replace('__DOTS__', genDots());
+</script>
+
+<script>
+const SLIDES = [{"type": "cover", "kicker": "10 Soluções em Python com Scikit-learn", "title": "Ampliando o Escopo de Soluções", "body": "Da caixa de e-mail ao reconhecimento facial: um panorama de 11 aplicações reais de Machine Learning com scikit-learn — o problema, a abordagem técnica e os padrões que se repetem em todas elas.", "tag": "Classificação · Regressão · Clustering · NLP · Visão Computacional"}, {"type": "content", "eyebrow": "Introdução", "title": "Como este panorama está estruturado", "html": "\n<p class='body-line'>Este material amplia o escopo de aplicações práticas do scikit-learn, percorrendo 11 problemas reais de negócio. Para cada um, vamos olhar sempre para os mesmos quatro elementos:</p>\n<ul class='steps'>\n  <li><b>O Problema</b> — a necessidade real que motiva a solução.</li>\n  <li><b>A Abordagem</b> — qual família de algoritmo do scikit-learn se encaixa melhor.</li>\n  <li><b>O Ponto de Partida</b> — que dados são necessários para começar.</li>\n  <li><b>O Roteiro de Desenvolvimento</b> — o caminho passo a passo, do dado bruto à avaliação.</li>\n</ul>\n<div class='analogia'><b>Por que repetir a mesma estrutura:</b> assim como um médico sempre segue o mesmo roteiro de consulta (queixa, exame, diagnóstico, tratamento) independente da doença, manter a mesma estrutura para problemas diferentes ajuda a enxergar o padrão comum por trás de qualquer projeto de Machine Learning.</div>\n"}, {"type": "content", "eyebrow": "Solução 01/11", "title": "Classificação de E-mails Spam", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Separar e-mails indesejados (spam) dos legítimos (ham) antes que cheguem à caixa de entrada.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Classificador de texto — <b>LogisticRegression</b> ou <b>SVC</b> — após vetorizar o conteúdo do e-mail.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Dataset de e-mails rotulados como spam ou ham, com o texto pré-processado.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar e limpar o texto (tokenização)</li><li>Vetorizar o texto em números</li><li>Dividir treino/teste</li><li>Treinar o classificador</li><li>Avaliar com acurácia, precisão, recall e F1</li><li>Otimizar hiperparâmetros</li></ul>\n    <div class='analogia'><b>Analogia:</b> é o porteiro que aprendeu, olhando milhares de cartas antigas, a reconhecer o 'jeitão' de uma correspondência suspeita.</div>\n    "}, {"type": "content", "eyebrow": "Solução 02/11", "title": "Manutenção Preditiva de Equipamentos", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Prever falhas em máquinas antes que ocorram, evitando paradas não planejadas na produção.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Classificação com <b>RandomForestClassifier</b> ou <b>GradientBoostingClassifier</b> sobre dados de sensores.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Telemetria de sensores (temperatura, vibração, horas de uso) e histórico de falhas registradas.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar telemetria e histórico de falhas</li><li>Engenharia de features (médias, desvios)</li><li>Escalar as features numéricas</li><li>Treinar com class_weight='balanced'</li><li>Avaliar com foco em recall e curva ROC</li><li>Tratar o desbalanceamento das classes</li></ul>\n    <div class='analogia'><b>Analogia:</b> é o médico que, monitorando sinais vitais (temperatura, pressão), prevê uma crise antes que ela aconteça.</div>\n    "}, {"type": "content", "eyebrow": "Solução 03/11", "title": "Análise de Risco de Crédito", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Avaliar a probabilidade de um cliente não pagar (calote), apoiando a decisão de conceder crédito.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Classificação com <b>LogisticRegression</b>, <b>GradientBoostingClassifier</b> ou <b>SVC</b> dentro de um Pipeline.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Histórico de clientes: renda, histórico de pagamentos, dívidas e score de crédito.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar dados financeiros do cliente</li><li>Pré-processar com OneHotEncoder + StandardScaler</li><li>Criar features como razão dívida/renda</li><li>Dividir treino/teste de forma estratificada</li><li>Treinar um classificador robusto</li><li>Avaliar com matriz de confusão e recall</li></ul>\n    <div class='analogia'><b>Analogia:</b> é o gerente de banco experiente que, olhando o histórico de um cliente, estima o risco antes de aprovar um empréstimo.</div>\n    "}, {"type": "content", "eyebrow": "Solução 04/11", "title": "Previsão de Demanda de Vendas", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Estimar quanto será vendido em um período futuro, otimizando estoque e marketing.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Regressão com <b>RandomForestRegressor</b> ou <b>HistGradientBoostingRegressor</b>.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Histórico de vendas, preço, sazonalidade (feriados, promoções).</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar vendas históricas e eventos</li><li>Criar features de calendário e lags</li><li>Escalar e codificar variáveis</li><li>Dividir respeitando a ordem temporal (sem shuffle)</li><li>Treinar o modelo de regressão</li><li>Avaliar com MAE, RMSE e R²</li></ul>\n    <div class='analogia'><b>Analogia:</b> é o comerciante experiente que, olhando o calendário, já sabe quanto pedir de mercadoria para a próxima semana.</div>\n    "}, {"type": "content", "eyebrow": "Solução 05/11", "title": "Agrupamento de Clientes (Segmentação)", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Dividir clientes em grupos com comportamento de compra parecido, para campanhas direcionadas.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Clustering não supervisionado com <b>KMeans</b> — o modelo descobre os grupos sozinho.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Base de clientes com idade, renda, frequência e valor de compras.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar transações e perfis</li><li>Escalonar as features (obrigatório)</li><li>Definir K com o método do cotovelo</li><li>Treinar o KMeans</li><li>Interpretar os centróides de cada grupo</li></ul>\n    <div class='analogia'><b>Analogia:</b> é separar convidados de uma festa em mesas por afinidade, sem que ninguém tenha dito antes quais são os grupos.</div>\n    "}, {"type": "content", "eyebrow": "Solução 06/11", "title": "Recomendação de Produtos", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Sugerir produtos relevantes com base no histórico de compras ou em usuários parecidos.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Filtragem colaborativa com <b>NearestNeighbors</b> (similaridade de cosseno) ou <b>TruncatedSVD</b>.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Interações usuário-item (avaliações, cliques, compras) em uma matriz esparsa.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar avaliações e interações</li><li>Montar a matriz usuário-item</li><li>Treinar o modelo de similaridade (KNN)</li><li>Buscar os vizinhos mais próximos</li><li>Gerar as recomendações finais</li></ul>\n    <div class='analogia'><b>Analogia:</b> é o clássico 'quem comprou isso também comprou aquilo' — gostos parecidos, sugestões parecidas.</div>\n    "}, {"type": "content", "eyebrow": "Solução 07/11", "title": "Análise de Sentimento", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Determinar a polaridade emocional (positivo, negativo, neutro) de um texto não estruturado.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Classificadores como <b>MultinomialNB</b> ou <b>LinearSVC</b>, com vetorização <b>TF-IDF</b>.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Textos rotulados (reviews, tweets) com o pré-processamento de limpeza já aplicado.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Coletar textos com rótulo de sentimento</li><li>Limpar (stopwords, pontuação, minúsculas)</li><li>Vetorizar com TfidfVectorizer</li><li>Dividir treino/teste</li><li>Treinar o classificador Naive Bayes</li><li>Avaliar com métricas de classificação textual</li></ul>\n    <div class='analogia'><b>Analogia:</b> é ensinar o computador a 'sentir o tom' de um texto só pelas palavras usadas, como um leitor treinado.</div>\n    "}, {"type": "content", "eyebrow": "Solução 08/11", "title": "Reconhecimento de Dígitos Manuscritos", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Classificar imagens de dígitos manuscritos (0-9), como na leitura automática de CEPs e cheques.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'><b>SVC</b> ou <b>LogisticRegression</b> operando sobre a matriz linearizada de pixels da imagem.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Dataset de imagens de dígitos — o clássico MNIST ou o `load_digits` do próprio scikit-learn.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Carregar o dataset de imagens</li><li>Normalizar o brilho dos pixels (0 a 1)</li><li>Dividir treino/teste</li><li>Treinar um SVC com kernel RBF</li><li>Avaliar com acurácia e matriz de confusão</li></ul>\n    <div class='analogia'><b>Analogia:</b> é a criança que aprende a reconhecer números vendo centenas de exemplos escritos à mão por pessoas diferentes.</div>\n    "}, {"type": "content", "eyebrow": "Solução 09/11", "title": "Redução de Dimensionalidade", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Visualizar e interpretar datasets de altíssima dimensionalidade sem perder a essência da variação.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'><b>PCA</b> (Principal Component Analysis) ou <b>t-SNE</b> para compressão espacial dos dados.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Um conjunto de dados denso, com dezenas de variáveis numéricas, já padronizado.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Reunir o dataset de alta dimensionalidade</li><li>Escalonar com StandardScaler (obrigatório)</li><li>Reduzir para 2 ou 3 componentes principais</li><li>Plotar os eixos resultantes em um gráfico 2D</li></ul>\n    <div class='analogia'><b>Analogia:</b> é fotografar um objeto 3D do ângulo que revela o máximo de detalhes possível em uma única imagem 2D.</div>\n    "}, {"type": "content", "eyebrow": "Solução 10/11", "title": "Diagnóstico / Previsão de Doenças", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Prever a probabilidade de uma doença com base em biomarcadores, sintomas e exames.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Classificadores focados em <b>Recall</b> (minimizar falsos negativos), como <b>LogisticRegression</b>.</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Datasets clínicos — que exigem rigor ético e anonimização dos dados dos pacientes.</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Reunir dataset médico (ex: câncer de mama)</li><li>Imputar valores ausentes e escalonar</li><li>Dividir de forma estratificada (stratify=y)</li><li>Treinar o classificador</li><li>Otimizar o Recall — sensibilidade clínica é vital</li></ul>\n    <div class='analogia'><b>Analogia:</b> funciona como um segundo parecer médico: não substitui o profissional, mas ajuda a levantar a bandeira de atenção cedo.</div>\n    "}, {"type": "content", "eyebrow": "Solução 11/11", "title": "Identificação Facial (Visão Computacional)", "html": "\n    <div class='two-col'>\n      <div class='card'>\n        <h3>Problema</h3>\n        <p class='body-line' style='margin:0;'>Autenticar e identificar pessoas a partir de imagens de rosto, para sistemas de segurança.</p>\n      </div>\n      <div class='card'>\n        <h3>Abordagem Scikit-learn</h3>\n        <p class='body-line' style='margin:0;'>Combinação de <b>PCA</b> (Eigenfaces, para extrair traços) + <b>SVM</b> (para classificar).</p>\n      </div>\n    </div>\n    <p class='body-line' style='margin-top:12px;'><b style='color:var(--green-bright);'>Ponto de partida:</b> Repositório de imagens de rostos, como o LFW (Labeled Faces in the Wild).</p>\n    <p class='body-line' style='color:var(--green-bright);font-weight:700;margin:8px 0 2px 0;'>Roteiro de desenvolvimento</p>\n    <ul class='steps' style='columns:2;column-gap:24px;'><li>Reunir imagens de rosto alinhadas</li><li>Extrair as Eigenfaces via PCA</li><li>Projetar milhares de pixels em ~150 traços</li><li>Classificar com SVM sobre os autovetores</li><li>Avaliar a predição de identidade no teste</li></ul>\n    <div class='analogia'><b>Analogia:</b> o PCA resume um rosto em algumas 'pinceladas essenciais', suficientes para reconhecer quem é a pessoa.</div>\n    "}, {"type": "content", "eyebrow": "Panorama", "title": "Tabela-resumo das 11 soluções", "html": "<p class='body-line'>O mesmo conjunto pequeno de ferramentas do scikit-learn resolve problemas de negócio muito diferentes — a diferença está em como combinamos dados, algoritmo e métrica.</p><table class='table-mini'><tr><th>#</th><th>Solução</th><th>Algoritmo principal</th><th>Destaque técnico</th></tr><tr><td>01</td><td>Spam</td><td>LogisticRegression / SVC</td><td>Classificação de texto</td></tr><tr><td>02</td><td>Manutenção Preditiva</td><td>RandomForestClassifier</td><td>Séries de sensores</td></tr><tr><td>03</td><td>Risco de Crédito</td><td>LogisticRegression</td><td>Pipeline + ColumnTransformer</td></tr><tr><td>04</td><td>Previsão de Demanda</td><td>RandomForestRegressor</td><td>Ordem temporal (sem shuffle)</td></tr><tr><td>05</td><td>Segmentação de Clientes</td><td>KMeans</td><td>Não supervisionado</td></tr><tr><td>06</td><td>Recomendação</td><td>NearestNeighbors</td><td>Matriz usuário-item</td></tr><tr><td>07</td><td>Análise de Sentimento</td><td>MultinomialNB</td><td>TF-IDF</td></tr><tr><td>08</td><td>Dígitos Manuscritos</td><td>SVC (kernel RBF)</td><td>Visão computacional básica</td></tr><tr><td>09</td><td>Redução de Dimensionalidade</td><td>PCA</td><td>Visualização 2D/3D</td></tr><tr><td>10</td><td>Diagnóstico de Doenças</td><td>LogisticRegression</td><td>Foco em Recall</td></tr><tr><td>11</td><td>Identificação Facial</td><td>PCA (Eigenfaces) + SVC</td><td>Visão computacional avançada</td></tr></table>"}, {"type": "content", "eyebrow": "Panorama", "title": "O pipeline que se repete em todas as soluções", "html": "\n<p class='body-line'>Por trás da diversidade de problemas — spam, crédito, imagens, rostos — existe sempre o mesmo esqueleto de 5 etapas:</p>\n<ul class='steps'>\n  <li><b>Dados</b> — coletar e entender a fonte de informação disponível.</li>\n  <li><b>Limpeza / Pré-processamento</b> — tratar ausentes, escalar, codificar categorias.</li>\n  <li><b>Divisão</b> — separar treino e teste (ou respeitar a ordem temporal).</li>\n  <li><b>Modelo</b> — treinar o algoritmo escolhido para o tipo de problema.</li>\n  <li><b>Avaliação</b> — medir com a métrica certa para aquele contexto.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é como toda receita de cozinha seguir mais ou menos os mesmos passos — separar ingredientes, preparar, cozinhar, provar — mesmo quando o prato final é completamente diferente.</div>\n"}, {"type": "content", "eyebrow": "Panorama", "title": "Como escolher entre classificação, regressão e clustering", "html": "\n<div class='two-col'>\n  <div class='card'>\n    <h3>Classificação</h3>\n    <p class='body-line' style='margin:0;'>A saída é uma <b>categoria</b> (spam/ham, em risco/não em risco). Use quando a pergunta é \"qual grupo?\".</p>\n  </div>\n  <div class='card'>\n    <h3>Regressão</h3>\n    <p class='body-line' style='margin:0;'>A saída é um <b>número contínuo</b> (preço, quantidade vendida). Use quando a pergunta é \"quanto?\".</p>\n  </div>\n</div>\n<div class='card' style='margin-top:14px;'>\n  <h3>Clustering</h3>\n  <p class='body-line' style='margin:0;'>Não existe rótulo conhecido de antemão — o algoritmo descobre os grupos sozinho. Use quando a pergunta é \"quais padrões existem aqui que eu ainda não sei?\".</p>\n</div>\n<div class='analogia' style='margin-top:14px;'><b>Analogia:</b> classificação é escolher entre opções de múltipla escolha; regressão é responder uma questão dissertativa numérica; clustering é organizar uma gaveta bagunçada sem instruções de como categorizar.</div>\n"}, {"type": "content", "eyebrow": "Panorama", "title": "Cuidados éticos que atravessam todas as soluções", "html": "\n<ul class='steps'>\n  <li><b>Dados sensíveis:</b> crédito, saúde e biometria (rosto) exigem anonimização e cuidado redobrado com privacidade.</li>\n  <li><b>Viés (bias):</b> um modelo de risco de crédito ou diagnóstico treinado com dados enviesados pode perpetuar discriminação — auditar os dados de treino é parte do trabalho.</li>\n  <li><b>Falsos negativos custam caro:</b> em diagnóstico médico e manutenção preditiva, deixar passar um caso positivo pode ser mais grave que um alarme falso — por isso o foco em Recall nesses cenários.</li>\n  <li><b>Transparência:</b> decisões automatizadas que afetam pessoas (crédito, saúde) devem poder ser explicadas, não apenas \"confiadas\".</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> um modelo de Machine Learning é como uma balança — ela só é útil se calibrada com honestidade. Uma balança enviesada continua parecendo funcionar, mas está sistematicamente injusta com quem é pesado nela.</div>\n"}, {"type": "content", "eyebrow": "Panorama", "title": "Como escolher qual solução aplicar ao seu contexto", "html": "\n<ul class='steps'>\n  <li>Comece perguntando: <b>que tipo de decisão</b> eu preciso tomar — classificar, prever um valor, ou descobrir padrões?</li>\n  <li>Verifique quais <b>dados já existem</b> hoje na sua organização — muitas vezes o ponto de partida já está disponível, só precisa ser organizado.</li>\n  <li>Escolha o <b>algoritmo mais simples</b> que resolve o problema — Regressão Logística e Árvores de Decisão são ótimos pontos de partida antes de partir para modelos mais complexos.</li>\n  <li>Defina a <b>métrica certa</b> antes de treinar qualquer modelo — ela é quem vai dizer se a solução realmente funciona para o seu contexto.</li>\n</ul>\n<div class='analogia'><b>Analogia:</b> é como escolher a ferramenta certa numa caixa de ferramentas — nem sempre a mais avançada é a necessária; às vezes uma chave de fenda simples resolve o que parecia exigir uma furadeira.</div>\n"}, {"type": "content", "eyebrow": "Panorama", "title": "Trilha de aprofundamento", "html": "\n<ul class='steps'>\n  <li><b>Reproduza cada uma das 11 soluções</b> com um dataset público maior (Kaggle, UCI Repository).</li>\n  <li><b>Compare algoritmos diferentes</b> para o mesmo problema — troque LogisticRegression por RandomForest e observe as diferenças.</li>\n  <li><b>Explore GridSearchCV</b> em pelo menos 2 dessas soluções para praticar otimização de hiperparâmetros.</li>\n  <li><b>Estude Pipeline e ColumnTransformer</b> a fundo — são a espinha dorsal de qualquer projeto real com scikit-learn.</li>\n  <li><b>Monte um pequeno portfólio</b> combinando 2 ou 3 dessas soluções, aplicadas a um problema do seu próprio contexto.</li>\n</ul>\n"}, {"type": "cover", "kicker": "Conclusão", "title": "O scikit-learn como espinha dorsal da prototipagem em IA", "body": "O scikit-learn é uma biblioteca incrivelmente versátil, atuando como espinha dorsal para prototipagem e desenvolvimento de IA no mundo corporativo. Dominar suas técnicas de classificação, regressão e clusterização é o passaporte definitivo para criar soluções robustas orientadas a dados no mercado.", "tag": "Classificação · Regressão · Clustering · NLP · Visão Computacional"}];
+
+function buildSlideEl(s, idx){
+  const el = document.createElement('div');
+  el.className = 'slide';
+  el.innerHTML = DOTS_MARKUP;
+
+  if(s.type === 'cover'){
+    const wrap = document.createElement('div');
+    wrap.className = 'cover';
+    wrap.innerHTML = `
+      <div class="kicker">${s.kicker}</div>
+      <h1>${s.title}</h1>
+      <p>${s.body}</p>
+      <div class="tag">${s.tag}</div>
+    `;
+    el.appendChild(wrap);
+  } else if(s.type === 'content'){
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div class="eyebrow">${s.eyebrow}</div>
+      <h1 class="title">${s.title}</h1>
+      ${s.html}
+    `;
+    el.appendChild(wrap);
+  }
+
+  const pn = document.createElement('div');
+  pn.className = 'pagenum';
+  pn.textContent = (idx+1) + ' / ' + SLIDES.length;
+  el.appendChild(pn);
+
+  return el;
+}
+
+let current = 0;
+const stage = document.getElementById('stage');
+const slideEls = SLIDES.map((s,i)=>{
+  const el = buildSlideEl(s,i);
+  stage.appendChild(el);
+  return el;
+});
+
+function render(){
+  slideEls.forEach((el,i)=>{
+    el.classList.toggle('active', i===current);
+  });
+  document.getElementById('counter').textContent = (current+1) + ' / ' + SLIDES.length;
+  document.getElementById('progressFill').style.width = ((current+1)/SLIDES.length*100) + '%';
+}
+function nextSlide(){
+  if(current < SLIDES.length-1){ current++; render(); }
+}
+function prevSlide(){
+  if(current > 0){ current--; render(); }
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ nextSlide(); e.preventDefault(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ prevSlide(); e.preventDefault(); }
+  if(e.key === 'Home'){ current=0; render(); }
+  if(e.key === 'End'){ current=SLIDES.length-1; render(); }
+});
+
+let touchStartX = null;
+document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(touchStartX===null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(dx > 50) prevSlide();
+  else if(dx < -50) nextSlide();
+  touchStartX = null;
+});
+
+render();
+</script>
+
+</body>
+</html>

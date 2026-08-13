@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Poder da Comunicação em sua Profissão | FIESC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#050806;
+  --card:#0b100d;
+  --card-2:#0e1512;
+  --border:#1d3a26;
+  --border-strong:#2f6b3f;
+  --green:#4ADE80;
+  --green-dim:#2f9e5a;
+  --green-soft:#8fe6b0;
+  --text:#E7EFE9;
+  --muted:#8FA69A;
+  --code-bg:#070b08;
+  --code-text:#9fe6b8;
+  --code-comment:#5c7a68;
+  --danger:#e0665a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--void);
+  color:var(--text);
+  font-family:'Inter', sans-serif;
+  overflow:hidden;
+}
+
+.deck{
+  position:relative;
+  width:100vw; height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% 10%, rgba(74,222,128,0.05), transparent 60%),
+    radial-gradient(ellipse 900px 600px at 90% 95%, rgba(74,222,128,0.06), transparent 60%),
+    var(--void);
+}
+
+.slide{
+  display:none;
+  width:min(94vw, 167vh);
+  aspect-ratio:16/9;
+  position:relative;
+}
+.slide.active{ display:block; }
+
+.slide-card{
+  position:absolute; inset:0;
+  background:linear-gradient(155deg, #0c1210 0%, #070a08 55%, #060907 100%);
+  border:1.5px solid var(--border-strong);
+  border-radius:16px;
+  box-shadow:0 0 0 1px rgba(74,222,128,0.05), 0 30px 80px rgba(0,0,0,0.6), inset 0 0 60px rgba(74,222,128,0.03);
+  overflow:hidden;
+  padding:clamp(20px,3.6vw,48px) clamp(26px,4.4vw,58px);
+  display:flex;
+  flex-direction:column;
+}
+.slide-card::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image: radial-gradient(rgba(74,222,128,0.10) 1px, transparent 1.2px);
+  background-size:26px 26px;
+  opacity:0.35;
+  pointer-events:none;
+}
+.dotwave{
+  position:absolute;
+  right:-8%; bottom:-18%;
+  width:62%; height:85%;
+  background-image: radial-gradient(rgba(74,222,128,0.95) 1.1px, transparent 1.6px);
+  background-size:9px 9px;
+  transform:rotate(-11deg);
+  -webkit-mask-image: radial-gradient(ellipse 62% 55% at 78% 62%, black 0%, black 28%, transparent 72%);
+  mask-image: radial-gradient(ellipse 62% 55% at 78% 62%, black 0%, black 28%, transparent 72%);
+  opacity:0.55;
+  pointer-events:none;
+}
+.dotwave.soft{ opacity:0.32; }
+
+.pagenum{
+  position:absolute; right:16px; bottom:12px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:0.72rem;
+  color:var(--green-dim);
+  letter-spacing:0.05em;
+  z-index:3;
+}
+.brandbar{
+  position:absolute; left:16px; bottom:12px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:0.6rem;
+  letter-spacing:0.12em;
+  color:#3d5c4a;
+  text-transform:uppercase;
+  z-index:3;
+  max-width:60%;
+}
+
+.eyebrow{
+  font-family:'JetBrains Mono', monospace;
+  font-size:clamp(0.62rem, 0.9vw, 0.75rem);
+  letter-spacing:0.18em;
+  color:var(--green-dim);
+  text-transform:uppercase;
+  margin-bottom:10px;
+  z-index:2;
+  position:relative;
+}
+
+h1.title{
+  font-family:'Inter', sans-serif;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:0.01em;
+  color:var(--green);
+  font-size:clamp(1.25rem, 2.5vw, 2.15rem);
+  line-height:1.12;
+  margin-bottom:clamp(14px,2.2vh,26px);
+  z-index:2;
+  position:relative;
+  max-width:30ch;
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(10px,1.6vh,16px);
+  min-height:0;
+}
+
+p{ font-size:clamp(0.76rem, 1.1vw, 0.98rem); color:var(--text); line-height:1.6; max-width:76ch; }
+.muted{ color:var(--muted); }
+.analogia strong{ color:var(--green); font-weight:700; }
+
+ul.points{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+ul.points li{
+  font-size:clamp(0.76rem, 1.05vw, 0.94rem);
+  color:var(--text);
+  padding-left:22px;
+  position:relative;
+  max-width:72ch;
+  line-height:1.5;
+}
+ul.points li::before{
+  content:"▸";
+  color:var(--green);
+  position:absolute; left:0; top:0;
+}
+ul.points li strong{ color:var(--green-soft); }
+
+/* cover slide */
+.slide--cover .content{ justify-content:center; align-items:flex-start; }
+.slide--cover h1.title{ font-size:clamp(1.6rem, 3.8vw, 3.2rem); max-width:18ch; }
+.slide--cover .kicker{
+  font-family:'JetBrains Mono', monospace;
+  font-size:clamp(0.62rem,0.95vw,0.8rem);
+  letter-spacing:0.22em;
+  color:var(--green-dim);
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+.slide--cover .subtitle{ color:var(--muted); font-size:clamp(0.82rem,1.2vw,1.05rem); max-width:58ch; margin-top:10px;}
+.rule{ width:64px; height:2px; background:var(--green); margin:22px 0; }
+
+/* agenda */
+.agenda-list{ display:grid; grid-template-columns:1fr 1fr; gap:10px 34px; }
+.agenda-item{
+  display:flex; align-items:baseline; gap:14px;
+  border-bottom:1px dashed var(--border);
+  padding-bottom:10px;
+}
+.agenda-item .n{ font-family:'JetBrains Mono', monospace; color:var(--green); font-size:0.85rem; }
+.agenda-item .t{ font-size:clamp(0.76rem,1.02vw,0.94rem); color:var(--text); }
+
+/* diagram / step track */
+.pipeline-row{
+  display:flex; align-items:stretch; gap:0; flex:1; min-height:0;
+}
+.pstep{
+  flex:1;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:clamp(12px,1.8vh,20px) clamp(10px,1.2vw,16px);
+  display:flex; flex-direction:column; gap:7px;
+  position:relative;
+}
+.pstep .idx{ font-family:'JetBrains Mono', monospace; color:var(--green); font-size:0.72rem; }
+.pstep h4{ color:var(--green-soft); font-size:clamp(0.74rem,1.05vw,0.96rem); text-transform:uppercase; letter-spacing:0.03em; }
+.pstep p{ font-size:clamp(0.64rem,0.88vw,0.8rem); color:var(--muted); }
+.pstep ul{ list-style:none; display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+.pstep ul li{ font-size:clamp(0.6rem,0.82vw,0.74rem); color:var(--text); padding-left:14px; position:relative; }
+.pstep ul li::before{ content:"–"; color:var(--green-dim); position:absolute; left:0; }
+.pstep.highlight{ border-color:var(--green); box-shadow:0 0 0 1px rgba(74,222,128,0.25) inset; }
+.arrow{
+  display:flex; align-items:center; justify-content:center;
+  width:clamp(18px,2.4vw,34px);
+  color:var(--green-dim);
+  font-size:1.2rem;
+}
+
+/* quote */
+.quote{
+  border-left:3px solid var(--green);
+  padding:6px 0 6px 26px;
+  margin:auto 0;
+}
+.quote p{
+  font-size:clamp(1rem, 2vw, 1.5rem);
+  font-weight:600;
+  color:var(--green-soft);
+  line-height:1.35;
+  max-width:44ch;
+}
+
+/* source box */
+.source-box{
+  background:var(--card-2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:clamp(12px,1.8vh,20px) clamp(14px,2vw,22px);
+}
+.source-box .label{
+  font-family:'JetBrains Mono', monospace;
+  font-size:0.65rem;
+  letter-spacing:0.14em;
+  color:var(--green-dim);
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+.source-box p{ font-size:clamp(0.72rem,1vw,0.9rem); color:var(--text); }
+.source-box .cite{ color:var(--green-dim); font-family:'JetBrains Mono', monospace; font-size:0.68rem; margin-top:10px; }
+
+/* recap grid */
+.recap-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; flex:1; }
+.recap-card{
+  background:var(--card-2); border:1px solid var(--border); border-radius:8px;
+  padding:14px; display:flex; flex-direction:column; gap:6px; justify-content:center;
+}
+.recap-card .num{ color:var(--green); font-family:'JetBrains Mono', monospace; font-size:0.7rem; }
+.recap-card h4{ color:var(--green-soft); font-size:clamp(0.72rem,1vw,0.88rem); text-transform:uppercase; }
+.recap-card p{ font-size:clamp(0.62rem,0.85vw,0.76rem); color:var(--muted); }
+
+/* two-col */
+.twocol{ display:grid; grid-template-columns:1fr 1fr; gap:30px; flex:1; align-items:start; }
+@media(max-width:760px){ .twocol{ grid-template-columns:1fr; } }
+
+/* closing */
+.slide--closing .content{ justify-content:center; align-items:center; text-align:center; }
+.slide--closing h1.title{ max-width:none; }
+.slide--closing p{ max-width:60ch; }
+
+/* section marker */
+.section-tag{
+  display:inline-block;
+  font-family:'JetBrains Mono', monospace;
+  font-size:0.68rem;
+  letter-spacing:0.12em;
+  color:var(--void);
+  background:var(--green);
+  padding:3px 9px;
+  border-radius:3px;
+  margin-bottom:12px;
+}
+
+/* ---------- Controls ---------- */
+.hud{
+  position:fixed; left:0; right:0; bottom:14px;
+  display:flex; align-items:center; justify-content:center; gap:16px;
+  z-index:50;
+}
+.hud button{
+  background:var(--card-2); border:1px solid var(--border-strong); color:var(--green);
+  width:38px; height:38px; border-radius:8px; cursor:pointer;
+  font-size:1rem; display:flex; align-items:center; justify-content:center;
+  transition:background .15s;
+}
+.hud button:hover{ background:#132018; }
+.hud button:disabled{ opacity:0.3; cursor:default; }
+.hud .count{
+  font-family:'JetBrains Mono', monospace; color:var(--muted); font-size:0.78rem; min-width:64px; text-align:center;
+}
+.progress{
+  position:fixed; top:0; left:0; height:3px; background:var(--green);
+  z-index:50; transition:width .25s ease;
+}
+.clickzone{ position:absolute; top:0; bottom:0; width:16%; z-index:40; cursor:pointer; }
+.clickzone.left{ left:0; } .clickzone.right{ right:0; }
+
+@media(max-width:760px){
+  .agenda-list{ grid-template-columns:1fr; }
+  .recap-grid{ grid-template-columns:1fr; }
+  .pipeline-row{ flex-direction:column; }
+  .arrow{ transform:rotate(90deg); width:100%; height:16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide slide--cover active">
+    <div class="slide-card">
+      <div class="dotwave"></div>
+      <div class="content">
+        <div class="kicker">Sistema S · SENAI/SC · FIESC — Caderno técnico</div>
+        <h1 class="title">Qual é o poder da comunicação em sua profissão?</h1>
+        <div class="rule"></div>
+        <p class="subtitle">Comunicação como disciplina de projeto: o que muda quando um desenvolvedor de software assume a cadeira de arquiteto de soluções.</p>
+      </div>
+      <div class="brandbar">Pranchа 01/01 · Rev. A — Comunicação Aplicada</div>
+      <div class="pagenum">01</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Sumário</div>
+      <h1 class="title">O que vamos percorrer</h1>
+      <div class="content">
+        <div class="agenda-list">
+          <div class="agenda-item"><span class="n">01</span><span class="t">Fundação — da escuta empática à solução</span></div>
+          <div class="agenda-item"><span class="n">02</span><span class="t">Escuta — ouvir antes de projetar</span></div>
+          <div class="agenda-item"><span class="n">03</span><span class="t">Repertório — quatro formas de comunicação</span></div>
+          <div class="agenda-item"><span class="n">04</span><span class="t">Persuasão — o que é retórica, afinal</span></div>
+          <div class="agenda-item"><span class="n">05</span><span class="t">Ethos, pathos e logos na prática</span></div>
+          <div class="agenda-item"><span class="n">06</span><span class="t">Síntese — a comunicação como interface</span></div>
+        </div>
+      </div>
+      <div class="pagenum">02</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Cenário</div>
+      <h1 class="title">O ano é 2043...</h1>
+      <div class="content">
+        <p>Você deixou de ser a pessoa que escreve o código para se tornar a pessoa que decide, junto com o cliente, qual código vale a pena escrever.</p>
+        <p class="muted">O diploma técnico continua na bagagem. O que muda é o instrumento principal do trabalho: antes era o teclado; agora é a conversa.</p>
+      </div>
+      <div class="pagenum">03</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="section-tag">01 — FUNDAÇÃO</div>
+      <h1 class="title">Da escuta empática à solução</h1>
+      <div class="content">
+        <p>Um arquiteto de soluções carrega a bagagem técnica de quem já foi desenvolvedor — mas o ofício muda de eixo.</p>
+        <p>Antes, o produto do trabalho era um sistema que compilava. Agora, o produto é um entendimento compartilhado entre pessoas que pensam em linguagens diferentes.</p>
+      </div>
+      <div class="pagenum">04</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Fundação · O eixo que muda</div>
+      <h1 class="title">Quando o interlocutor era a máquina</h1>
+      <div class="content">
+        <p>Enquanto desenvolvedor, a comunicação mais frequente acontecia com a máquina: sintaxe correta, contrato de API respeitado, teste passando.</p>
+        <p class="muted">O interlocutor era previsível e o erro, imediato e visível — o compilador não deixa dúvida sobre o que está errado.</p>
+      </div>
+      <div class="pagenum">05</div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Fundação · Novo interlocutor</div>
+      <h1 class="title">O cliente nem sempre sabe nomear o problema</h1>
+      <div class="content">
+        <p>Como arquiteto de soluções, o interlocutor principal passa a ser o cliente — e ele nem sempre sabe nomear o problema que tem.</p>
+        <p>Ele descreve sintomas, urgências e restrições de negócio, não requisitos técnicos prontos. Traduzir essa fala em uma solução viável é, antes de tudo, um trabalho de comunicação.</p>
+      </div>
+      <div class="pagenum">06</div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Fundação · Consequência</div>
+      <h1 class="title">Comunicação como ferramenta de projeto</h1>
+      <div class="content">
+        <p>Por isso a comunicação deixa de ser uma habilidade complementar e passa a ser <strong style="color:var(--green-soft)">ferramenta de projeto</strong>.</p>
+        <ul class="points">
+          <li>É ela que define se o escopo levantado corresponde ao problema real.</li>
+          <li>É ela que determina se as partes interessadas confiam na proposta.</li>
+          <li>É ela que garante que a equipe técnica construa o que de fato foi combinado.</li>
+        </ul>
+      </div>
+      <div class="pagenum">07</div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Fundação · Trilha</div>
+      <h1 class="title">Do código à conversa</h1>
+      <div class="content">
+        <div class="pipeline-row">
+          <div class="pstep"><span class="idx">01</span><h4>Desenvolvedor</h4><p>Comunica-se majoritariamente com sistemas, especificações e colegas de squad.</p></div>
+          <div class="arrow">→</div>
+          <div class="pstep"><span class="idx">02</span><h4>Ponte técnica</h4><p>Começa a traduzir decisões de arquitetura para áreas de negócio.</p></div>
+          <div class="arrow">→</div>
+          <div class="pstep highlight"><span class="idx">03</span><h4>Arquiteto de soluções</h4><p>Ouve, negocia, alinha expectativas e responde por decisões perante o cliente.</p></div>
+        </div>
+      </div>
+      <div class="pagenum">08</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="section-tag">02 — ESCUTA</div>
+      <h1 class="title">Ouvir antes de projetar</h1>
+      <div class="content">
+        <p>Nenhuma arquitetura de solução nasce boa se nasce de uma escuta apressada.</p>
+        <p>Entender a necessidade do cliente exige presença: suspender a resposta pronta, fazer perguntas que abram espaço e validar o que foi compreendido antes de desenhar qualquer diagrama.</p>
+      </div>
+      <div class="pagenum">09</div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Escuta · Em outras palavras</div>
+      <div class="content">
+        <div class="quote">
+          <p>"A pessoa raramente pede exatamente o que precisa. Ela descreve a dor com as palavras que tem — cabe ao arquiteto escutar com empatia suficiente para enxergar o problema por trás do pedido."</p>
+        </div>
+      </div>
+      <div class="pagenum">10</div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Escuta 01</div>
+      <h1 class="title">Escuta ativa</h1>
+      <div class="content">
+        <p>Confirmar, resumir e devolver ao cliente o que foi entendido, antes de propor qualquer caminho técnico.</p>
+        <p class="muted">Devolver o entendimento em outras palavras é o que separa "ouvir" de "escutar de verdade".</p>
+      </div>
+      <div class="pagenum">11</div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Escuta 02</div>
+      <h1 class="title">Suspensão de juízo</h1>
+      <div class="content">
+        <p>Adiar a solução pronta na cabeça para não filtrar informações importantes que o cliente ainda vai trazer.</p>
+        <p class="muted">A primeira hipótese técnica que vem à mente costuma ser a que mais atrapalha a escuta do que vem depois.</p>
+      </div>
+      <div class="pagenum">12</div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Escuta 03</div>
+      <h1 class="title">Leitura de contexto</h1>
+      <div class="content">
+        <p>Perceber restrições não ditas — prazo, política interna, orçamento, receio de mudança — que moldam a solução real.</p>
+        <p class="muted">A restrição que o cliente não verbaliza costuma ser tão decisiva quanto a que ele coloca no briefing.</p>
+      </div>
+      <div class="pagenum">13</div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="section-tag">03 — REPERTÓRIO</div>
+      <h1 class="title">Quatro formas de comunicação</h1>
+      <div class="content">
+        <p>O arquiteto de soluções transita por diferentes canais na mesma reunião: fala, escreve, observa e é observado.</p>
+        <p class="muted">Dominar cada um deles evita que a mensagem se perca entre a intenção e a compreensão do cliente.</p>
+      </div>
+      <div class="pagenum">14</div>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">C.01 · Verbal</div>
+      <h1 class="title">A palavra falada</h1>
+      <div class="content">
+        <p>Em reuniões, workshops e apresentações — onde a solução é defendida em tempo real.</p>
+        <ul class="points">
+          <li>Clareza no vocabulário técnico.</li>
+          <li>Ritmo e pausas intencionais.</li>
+          <li>Perguntas abertas de sondagem.</li>
+        </ul>
+      </div>
+      <div class="pagenum">15</div>
+    </div>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">C.02 · Não verbal</div>
+      <h1 class="title">O que o corpo confirma ou desmente</h1>
+      <div class="content">
+        <p>Postura, expressão facial e tom de voz — o que confirma ou desmente aquilo que está sendo dito.</p>
+        <ul class="points">
+          <li>Contato visual equilibrado.</li>
+          <li>Postura aberta e atenta.</li>
+          <li>Congruência entre fala e corpo.</li>
+        </ul>
+      </div>
+      <div class="pagenum">16</div>
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">C.03 · Escrita</div>
+      <h1 class="title">O registro que sustenta decisões</h1>
+      <div class="content">
+        <p>Documentos, atas e propostas técnicas — o registro que sustenta decisões e evita retrabalho.</p>
+        <ul class="points">
+          <li>Objetividade e estrutura clara.</li>
+          <li>Registro fiel de decisões.</li>
+          <li>Linguagem acessível ao cliente.</li>
+        </ul>
+      </div>
+      <div class="pagenum">17</div>
+    </div>
+  </section>
+
+  <!-- 18 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">C.04 · Gestual</div>
+      <h1 class="title">O gesto que dá escala à explicação</h1>
+      <div class="content">
+        <p>Diagramas apontados ao vivo, gestos que dão escala e ritmo à explicação de uma arquitetura complexa.</p>
+        <ul class="points">
+          <li>Apoio visual ao raciocínio.</li>
+          <li>Ênfase em pontos críticos.</li>
+          <li>Sincronia com quadro e slides.</li>
+        </ul>
+      </div>
+      <div class="pagenum">18</div>
+    </div>
+  </section>
+
+  <!-- 19 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Repertório · Síntese</div>
+      <h1 class="title">Os quatro canais, lado a lado</h1>
+      <div class="content">
+        <div class="recap-grid">
+          <div class="recap-card"><span class="num">C.01</span><h4>Verbal</h4><p>A solução defendida em tempo real, pela fala.</p></div>
+          <div class="recap-card"><span class="num">C.02</span><h4>Não verbal</h4><p>O corpo confirma ou desmente o que é dito.</p></div>
+          <div class="recap-card"><span class="num">C.03</span><h4>Escrita</h4><p>O registro que evita retrabalho e mal-entendidos.</p></div>
+          <div class="recap-card"><span class="num">C.04</span><h4>Gestual</h4><p>O gesto que dá ritmo à explicação técnica.</p></div>
+        </div>
+      </div>
+      <div class="pagenum">19</div>
+    </div>
+  </section>
+
+  <!-- 20 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="section-tag">04 — PERSUASÃO</div>
+      <h1 class="title">O que é retórica, afinal</h1>
+      <div class="content">
+        <p>Em <em style="color:var(--green-soft); font-style:normal;">A Retórica</em>, Aristóteles a define como a capacidade de identificar, em cada situação, os meios de persuasão disponíveis.</p>
+        <p>Não se trata de manipular, mas de argumentar bem — exatamente a competência que um arquiteto de soluções exercita ao defender uma proposta técnica diante de um cliente que decide com base em confiança, não apenas em especificação.</p>
+      </div>
+      <div class="pagenum">20</div>
+    </div>
+  </section>
+
+  <!-- 21 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Fonte primária</div>
+      <h1 class="title">A Retórica, de Aristóteles</h1>
+      <div class="content">
+        <div class="source-box">
+          <div class="label">Século IV a.C.</div>
+          <p>É o tratado em que Aristóteles organiza pela primeira vez a persuasão como objeto de estudo sério — ao lado da lógica e da ética, não como oposto a elas.</p>
+          <p style="margin-top:10px;">Para o filósofo, todo discurso que busca convencer se apoia em três provas: o caráter de quem fala, a emoção de quem ouve e a razão do próprio argumento — <strong style="color:var(--green-soft)">ethos</strong>, <strong style="color:var(--green-soft)">pathos</strong> e <strong style="color:var(--green-soft)">logos</strong>.</p>
+          <div class="cite">Aristóteles. A Retórica, Livro I.</div>
+        </div>
+      </div>
+      <div class="pagenum">21</div>
+    </div>
+  </section>
+
+  <!-- 22 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">O tripé da persuasão</div>
+      <h1 class="title">Ethos, pathos e logos</h1>
+      <div class="content">
+        <div class="pipeline-row">
+          <div class="pstep"><span class="idx">01</span><h4>Ethos</h4><p>Credibilidade — o caráter de quem fala.</p></div>
+          <div class="arrow">→</div>
+          <div class="pstep"><span class="idx">02</span><h4>Pathos</h4><p>Conexão — a emoção de quem ouve.</p></div>
+          <div class="arrow">→</div>
+          <div class="pstep"><span class="idx">03</span><h4>Logos</h4><p>Argumento — a razão do próprio discurso.</p></div>
+        </div>
+      </div>
+      <div class="pagenum">22</div>
+    </div>
+  </section>
+
+  <!-- 23 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">01 · Ethos</div>
+      <h1 class="title">Credibilidade</h1>
+      <div class="content">
+        <p>A confiança que o arquiteto constrói pela experiência demonstrada, pela consistência do discurso e pelo histórico de entregas.</p>
+        <p class="muted">O cliente acredita porque reconhece competência e integridade.</p>
+      </div>
+      <div class="pagenum">23</div>
+    </div>
+  </section>
+
+  <!-- 24 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">02 · Pathos</div>
+      <h1 class="title">Conexão</h1>
+      <div class="content">
+        <p>A capacidade de reconhecer a pressão, a ansiedade ou a expectativa do cliente e responder a isso com empatia.</p>
+        <p class="muted">Sem isso, a proposta mais correta tecnicamente pode soar fria e ser rejeitada.</p>
+      </div>
+      <div class="pagenum">24</div>
+    </div>
+  </section>
+
+  <!-- 25 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">03 · Logos</div>
+      <h1 class="title">Argumento</h1>
+      <div class="content">
+        <p>A lógica da solução em si: dados, comparações de custo-benefício e coerência técnica que sustentam a proposta com evidência, não apenas com discurso convincente.</p>
+      </div>
+      <div class="pagenum">25</div>
+    </div>
+  </section>
+
+  <!-- 26 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Origem · Aristóteles, A Retórica, Livro I</div>
+      <h1 class="title">Sem ethos, o argumento é ouvido com desconfiança</h1>
+      <div class="content">
+        <p><strong style="color:var(--green-soft)">Ethos</strong> é o que faz o cliente prestar atenção antes mesmo de avaliar o conteúdo — vem da reputação, da consistência do que já foi entregue e da forma como o arquiteto se porta na sala.</p>
+        <p class="muted">Sem ethos, até o argumento mais correto é ouvido com desconfiança.</p>
+      </div>
+      <div class="pagenum">26</div>
+    </div>
+  </section>
+
+  <!-- 27 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Origem · Aristóteles, A Retórica, Livro I</div>
+      <h1 class="title">Sem pathos, a solução soa distante</h1>
+      <div class="content">
+        <p><strong style="color:var(--green-soft)">Pathos</strong> é o que faz a proposta importar — o reconhecimento de que, por trás da planilha de custos, existe alguém que teme o risco de uma mudança ou está sob pressão de prazo.</p>
+        <p class="muted">Sem pathos, a solução mais elegante soa distante e é facilmente adiada.</p>
+      </div>
+      <div class="pagenum">27</div>
+    </div>
+  </section>
+
+  <!-- 28 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Origem · Aristóteles, A Retórica, Livro I</div>
+      <h1 class="title">Sem logos, a confiança não se sustenta</h1>
+      <div class="content">
+        <p><strong style="color:var(--green-soft)">Logos</strong> é o que sustenta a proposta quando alguém pergunta "por quê". É a lógica, os dados e a coerência técnica que resistem ao questionamento.</p>
+        <p class="muted">Sem logos, a confiança inicial não se sustenta além da primeira objeção.</p>
+      </div>
+      <div class="pagenum">28</div>
+    </div>
+  </section>
+
+  <!-- 29 -->
+  <section class="slide">
+    <div class="slide-card">
+      <div class="dotwave soft"></div>
+      <div class="eyebrow">Síntese da persuasão</div>
+      <h1 class="title">Uma conversa bem conduzida equilibra os três</h1>
+      <div class="content">
+        <p class="muted">Seja uma reunião de arquitetura, seja uma negociação simples, o equilíbrio entre autoridade, sensibilidade e solidez decide o resultado.</p>
+        <div class="recap-grid">
+          <div class="recap-card"><span class="num">01</span><h4>Ethos</h4><p>Autoridade de quem fala.</p></div>
+          <div class="recap-card"><span class="num">02</span><h4>Pathos</h4><p>Sensibilidade ao momento do outro.</p></div>
+          <div class="recap-card"><span class="num">03</span><h4>Logos</h4><p>Solidez do argumento.</p></div>
+        </div>
+      </div>
+      <div class="pagenum">29</div>
+    </div>
+  </section>
+
+  <!-- 30 -->
+  <section class="slide slide--closing">
+    <div class="slide-card">
+      <div class="dotwave"></div>
+      <div class="content">
+        <div class="kicker">Síntese final</div>
+        <h1 class="title">A comunicação é a interface entre a solução e as pessoas que vão vivê-la</h1>
+        <p>Do código à conversa, do diagrama ao gesto, a competência de comunicar é o que transforma conhecimento técnico em confiança — e confiança em solução adotada.</p>
+        <div class="rule" style="margin:22px auto;"></div>
+        <p class="muted">Sistema S · SENAI/SC · FIESC — Material de apoio, uso didático</p>
+      </div>
+      <div class="pagenum">30</div>
+    </div>
+  </section>
+
+  <div class="clickzone left" onclick="go(-1)"></div>
+  <div class="clickzone right" onclick="go(1)"></div>
+</div>
+
+<div class="hud">
+  <button id="prevBtn" onclick="go(-1)">←</button>
+  <span class="count" id="count">01 / 30</span>
+  <button id="nextBtn" onclick="go(1)">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+
+  function render(){
+    slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+    document.getElementById('count').textContent =
+      String(idx+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+    document.getElementById('prevBtn').disabled = idx===0;
+    document.getElementById('nextBtn').disabled = idx===total-1;
+    document.getElementById('progress').style.width = ((idx+1)/total*100) + '%';
+  }
+
+  function go(delta){
+    const next = idx + delta;
+    if(next < 0 || next >= total) return;
+    idx = next;
+    render();
+  }
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight' || e.key===' ') go(1);
+    if(e.key==='ArrowLeft') go(-1);
+  });
+
+  render();
+</script>
+
+</body>
+</html>

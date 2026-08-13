@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta de Projeto — Sistema de Identificação Facial (Face ID) — v0.2 Expandida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141414;
+    --lime:#85D649;
+    --lime-soft:#7CC645;
+    --green-code:#3E8E3A;
+    --green-deep:#2D6F29;
+    --white:#FFFFFF;
+    --muted:#B8C4B4;
+    --line: rgba(133,214,73,0.22);
+    --panel: rgba(255,255,255,0.03);
+    --amber:#E8B04B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:#0B0B0B;
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .lime{ color:var(--lime); }
+  .soft{ color:var(--lime-soft); }
+
+  .slide{
+    position:relative;
+    max-width:1180px;
+    margin:26px auto;
+    background:var(--bg);
+    border:2px solid var(--lime-soft);
+    border-radius:22px;
+    padding:50px 58px 58px;
+    overflow:hidden;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+  }
+  .slide::after{
+    content:"";
+    position:absolute;
+    right:-40px; bottom:-40px;
+    width:340px; height:220px;
+    background-image:radial-gradient(var(--lime-soft) 1.4px, transparent 1.6px);
+    background-size:13px 13px;
+    -webkit-mask-image:radial-gradient(ellipse at bottom right, #000 0%, transparent 68%);
+            mask-image:radial-gradient(ellipse at bottom right, #000 0%, transparent 68%);
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .slide .pagenum{
+    position:absolute; right:22px; bottom:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.82rem; font-weight:600;
+    color:var(--white); z-index:2;
+  }
+
+  h1,h2{ color:var(--lime); font-weight:800; letter-spacing:0.01em; text-transform:uppercase; }
+  .slide > h2{ font-size:1.5rem; margin-bottom:22px; }
+  .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem; letter-spacing:0.16em;
+    color:var(--lime-soft); text-transform:uppercase;
+    margin-bottom:9px; display:block;
+  }
+
+  .cover{ padding-top:64px; padding-bottom:70px; }
+  .cover h1{ font-size:clamp(2rem,4.4vw,3.3rem); line-height:1.05; max-width:20ch; margin-bottom:18px; }
+  .cover .sub{ color:var(--white); font-size:1.04rem; max-width:72ch; margin-bottom:8px; }
+  .cover .meta{ margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0; border-top:1px solid var(--line); border-left:1px solid var(--line); max-width:860px; }
+  .cover .meta div{ border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:11px 15px; }
+  .cover .meta .l{ font-family:'IBM Plex Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; color:var(--lime-soft); text-transform:uppercase; }
+  .cover .meta .v{ font-weight:700; font-size:1rem; color:var(--white); margin-top:3px; }
+
+  .tag-inline{ color:var(--lime); font-weight:700; }
+  p.body{ color:var(--white); margin-bottom:13px; font-size:0.98rem; }
+  p.body.mut{ color:var(--muted); }
+  .small{ font-size:0.9rem; }
+
+  .code{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.8rem; line-height:1.65;
+    color:var(--green-code); background:transparent;
+    margin-top:6px; white-space:pre-wrap;
+  }
+  .code .c{ color:var(--green-deep); }
+  .code .k{ color:var(--lime); }
+  .code .a{ color:var(--amber); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .grid4{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  @media(max-width:860px){ .grid2,.grid3,.grid4{ grid-template-columns:1fr; } }
+
+  .card{ border:1px solid var(--line); border-radius:12px; padding:20px 20px 18px; background:var(--panel); }
+  .card .n{ font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--lime-soft); letter-spacing:0.08em; }
+  .card h3{ color:var(--lime); font-size:1.06rem; font-weight:700; margin:7px 0 11px; text-transform:uppercase; letter-spacing:0.01em; }
+  .card p{ color:var(--muted); font-size:0.87rem; margin-bottom:9px; }
+  .card ul{ list-style:none; }
+  .card li{ font-size:0.84rem; color:var(--white); padding-left:15px; position:relative; margin-bottom:6px; }
+  .card li::before{ content:"—"; position:absolute; left:0; color:var(--lime-soft); }
+  .card.hl{ border-color:var(--lime-soft); background:rgba(133,214,73,0.06); }
+
+  .flow{ display:flex; flex-wrap:wrap; gap:9px; margin-top:8px; }
+  .flow .step{ flex:1 1 140px; border:1px solid var(--line); border-radius:10px; padding:13px 13px; background:var(--panel); }
+  .flow .step .s{ font-family:'IBM Plex Mono',monospace; font-size:0.64rem; color:var(--lime-soft); }
+  .flow .step h4{ color:var(--white); font-size:0.92rem; font-weight:700; margin:4px 0; }
+  .flow .step p{ color:var(--muted); font-size:0.77rem; }
+  .flow .arrow{ align-self:center; color:var(--lime); font-weight:800; }
+
+  table{ width:100%; border-collapse:collapse; margin-top:6px; font-size:0.86rem; }
+  th,td{ text-align:left; padding:10px 11px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ color:var(--lime-soft); font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; }
+  td{ color:var(--white); }
+  td.role{ color:var(--lime); font-weight:600; white-space:nowrap; }
+  td.k{ color:var(--lime-soft); font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+  tr:last-child td{ border-bottom:none; }
+
+  .timeline{ display:grid; grid-template-columns:repeat(6,1fr); gap:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:6px; }
+  @media(max-width:860px){ .timeline{ grid-template-columns:1fr 1fr; } }
+  .timeline .ph{ padding:13px 11px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .timeline .ph .w{ font-family:'IBM Plex Mono',monospace; font-size:0.6rem; color:var(--lime-soft); }
+  .timeline .ph h4{ color:var(--white); font-size:0.88rem; margin:4px 0; }
+  .timeline .ph p{ color:var(--muted); font-size:0.74rem; }
+
+  .divider{ height:1px; background:var(--line); margin:22px 0; }
+  .callout{ border-left:3px solid var(--lime); padding:6px 0 6px 20px; margin:18px 0 6px; }
+  .callout p{ color:var(--white); font-size:1rem; }
+  .callout.amber{ border-left-color:var(--amber); }
+  .callout.amber .tag-inline{ color:var(--amber); }
+
+  .final-band{ margin-top:14px; border:1px solid var(--lime-soft); border-radius:12px; padding:16px 22px; text-align:center; background:rgba(133,214,73,0.06); }
+  .final-band p{ color:var(--lime); font-weight:700; text-transform:uppercase; letter-spacing:0.01em; font-size:1.02rem; }
+
+  .kpi{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:6px; }
+  @media(max-width:860px){ .kpi{ grid-template-columns:1fr 1fr; } }
+  .kpi .b{ border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; background:var(--panel); }
+  .kpi .b .big{ font-family:'IBM Plex Mono',monospace; font-size:1.5rem; color:var(--lime); font-weight:600; }
+  .kpi .b .cap{ font-size:0.74rem; color:var(--muted); margin-top:4px; }
+
+  .tocgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 40px; margin-top:8px; }
+  @media(max-width:860px){ .tocgrid{ grid-template-columns:1fr; } }
+  .tocgrid .row{ display:flex; gap:14px; padding:8px 0; border-bottom:1px solid var(--line); font-size:0.9rem; }
+  .tocgrid .row .nn{ font-family:'IBM Plex Mono',monospace; color:var(--lime); font-weight:600; min-width:26px; }
+  .tocgrid .row .tt{ color:var(--white); }
+
+  .stepper{ display:flex; flex-direction:column; gap:0; margin-top:4px; }
+  .stepper .st{ display:flex; gap:18px; padding:12px 0; border-bottom:1px dashed var(--line); }
+  .stepper .st:last-child{ border-bottom:none; }
+  .stepper .st .num{ width:30px; height:30px; flex:0 0 30px; border:2px solid var(--lime-soft); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:0.74rem; color:var(--lime); }
+  .stepper .st h4{ color:var(--white); font-size:0.94rem; }
+  .stepper .st p{ color:var(--muted); font-size:0.83rem; }
+
+  .footer-note{ max-width:1180px; margin:8px auto 40px; padding:0 58px; color:#6f7a6c; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; }
+
+  .risk{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:0.86rem; }
+  .risk:last-child{ border-bottom:none; }
+  .risk .sev{ font-family:'IBM Plex Mono',monospace; font-size:0.64rem; padding:2px 8px; border-radius:5px; height:fit-content; white-space:nowrap; }
+  .risk .sev.a{ background:rgba(232,176,75,0.15); color:var(--amber); border:1px solid rgba(232,176,75,0.4); }
+  .risk .sev.h{ background:rgba(228,80,80,0.12); color:#E45050; border:1px solid rgba(228,80,80,0.4); }
+  .risk .sev.l{ background:rgba(133,214,73,0.12); color:var(--lime); border:1px solid var(--line); }
+  .risk .txt{ color:var(--white); }
+  .risk .txt b{ color:var(--lime-soft); font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- ===== 01 CAPA ===== -->
+<div class="slide cover">
+  <span class="kicker">Proposta de projeto · v0.2 expandida · SENAI/FIESC</span>
+  <h1>Sistema de Identificação Facial — do protótipo sklearn ao deep learning em produção</h1>
+  <p class="body sub">Proposta completa de engenharia de software para evoluir o sistema de <strong>cadastro, captura por câmera e Face ID</strong> — hoje um script único — até um produto escalável, seguro e conforme à LGPD, com o motor de reconhecimento preparado para migrar de scikit-learn para TensorFlow sem reescrever o restante do sistema.</p>
+  <p class="body"><span class="tag-inline">Analogia:</span> hoje temos a planta de uma casa rabiscada num guardanapo. Esta proposta é o projeto de arquitetura que transforma o rascunho numa construção que aguenta ganhar andares.</p>
+  <div class="meta">
+    <div><div class="l">Produto</div><div class="v">Face ID / Cadastro</div></div>
+    <div><div class="l">Motor v1</div><div class="v">scikit-learn</div></div>
+    <div><div class="l">Motor v2</div><div class="v">TensorFlow</div></div>
+    <div><div class="l">Base atual</div><div class="v">face_id_v0.1</div></div>
+    <div><div class="l">Documento</div><div class="v">Proposta v0.2</div></div>
+  </div>
+  <div class="pagenum mono">01</div>
+</div>
+
+<!-- ===== 02 SUMÁRIO ===== -->
+<div class="slide">
+  <span class="kicker">Índice</span>
+  <h2>O que esta proposta cobre</h2>
+  <p class="body mut small">Vinte páginas organizadas do diagnóstico à operação, cobrindo produto, arquitetura, dados, o motor de IA, o processo de software, o time, cronograma, riscos, segurança e métricas.</p>
+  <div class="tocgrid">
+    <div class="row"><span class="nn">03</span><span class="tt">Diagnóstico do script atual</span></div>
+    <div class="row"><span class="nn">12</span><span class="tt">Fases da produção de software</span></div>
+    <div class="row"><span class="nn">04</span><span class="tt">Anatomia técnica do código</span></div>
+    <div class="row"><span class="nn">13</span><span class="tt">Metodologia ágil (Scrum)</span></div>
+    <div class="row"><span class="nn">05</span><span class="tt">Visão, objetivos e escopo</span></div>
+    <div class="row"><span class="nn">14</span><span class="tt">Papéis e responsabilidades</span></div>
+    <div class="row"><span class="nn">06</span><span class="tt">Arquitetura em camadas</span></div>
+    <div class="row"><span class="nn">15</span><span class="tt">Cronograma e sprints</span></div>
+    <div class="row"><span class="nn">07</span><span class="tt">O contrato do reconhecedor</span></div>
+    <div class="row"><span class="nn">16</span><span class="tt">Riscos e mitigação</span></div>
+    <div class="row"><span class="nn">08</span><span class="tt">Modelo de dados e API</span></div>
+    <div class="row"><span class="nn">17</span><span class="tt">Segurança e LGPD</span></div>
+    <div class="row"><span class="nn">09</span><span class="tt">Motor v1 — scikit-learn</span></div>
+    <div class="row"><span class="nn">18</span><span class="tt">Métricas e critérios de aceite</span></div>
+    <div class="row"><span class="nn">10</span><span class="tt">Motor v2 — TensorFlow</span></div>
+    <div class="row"><span class="nn">19</span><span class="tt">Stack, custos e infraestrutura</span></div>
+    <div class="row"><span class="nn">11</span><span class="tt">Estratégia de migração</span></div>
+    <div class="row"><span class="nn">20</span><span class="tt">Roadmap e próximos passos</span></div>
+  </div>
+  <div class="pagenum mono">02</div>
+</div>
+
+<!-- ===== 03 DIAGNÓSTICO ===== -->
+<div class="slide">
+  <span class="kicker">01 — Diagnóstico</span>
+  <h2>De onde partimos: o script atual</h2>
+  <p class="body">O arquivo <span class="mono soft">face_id_sklearn_v0_1.py</span> já é funcional e cobriu uma evolução real: da v2.2, que comparava histogramas de brilho (<span class="mono">cv2.compareHist</span>), para um pipeline de aprendizado de máquina de verdade. Ele concentra tudo num único arquivo.</p>
+  <div class="code"><span class="c"># Pipeline de reconhecimento atual (tudo em um .py)</span>
+cv2 <span class="k">detecta+recorta</span>  ->  HOG <span class="k">forma</span>  ->  StandardScaler <span class="k">normaliza</span>
+  ->  PCA <span class="k">eigenfaces</span>  ->  KNeighborsClassifier  ->  limiar de confiança
+
+<span class="c"># Também embutidos no mesmo arquivo:</span>
+<span class="c">#  camada 0: auto-instalação de dependências (pip em runtime)</span>
+<span class="c">#  UI Tkinter: cadastro, seleção de câmera, botões, preview</span>
+<span class="c">#  persistência: fotos em /cadastros/&lt;CPF&gt;/ + modelo .joblib</span></div>
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="n">O QUE JÁ FUNCIONA</div>
+      <h3>Forças do protótipo</h3>
+      <ul>
+        <li>Fluxo completo: cadastro → foto → treino → identificação</li>
+        <li>Pipeline sklearn real, com rejeição por limiar (0.55)</li>
+        <li>Modelo persistido em joblib e recarregado ao iniciar</li>
+        <li>Portável: verifica e instala libs automaticamente</li>
+        <li>Detecção com Haar Cascade + feature HOG (forma, não brilho)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="n">O QUE LIMITA A ESCALA</div>
+      <h3>Riscos a endereçar</h3>
+      <ul>
+        <li>Arquivo único: UI, domínio e ML fortemente acoplados</li>
+        <li>KNN guarda todas as amostras — não escala a milhares</li>
+        <li>Fotos soltas em pasta; sem banco, sem API, sem multiusuário</li>
+        <li>Sem testes automatizados nem versionamento de modelo</li>
+        <li>Dados biométricos sem cifragem nem base legal (LGPD)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pagenum mono">03</div>
+</div>
+
+<!-- ===== 04 ANATOMIA DO CÓDIGO ===== -->
+<div class="slide">
+  <span class="kicker">02 — Leitura técnica</span>
+  <h2>Anatomia do código, por responsabilidade</h2>
+  <p class="body mut small">Antes de propor o novo, mapeamos o existente. Cada bloco do script vira, no projeto-alvo, um módulo isolado — este é o primeiro passo da modularização.</p>
+  <table>
+    <thead><tr><th>Bloco no script</th><th>O que faz hoje</th><th>Para onde vai no projeto</th></tr></thead>
+    <tbody>
+      <tr><td class="k">verificar_dependencias()</td><td>Instala libs via pip em runtime</td><td>requirements.txt + Docker (build, não runtime)</td></tr>
+      <tr><td class="k">extrair_hog()</td><td>Gera vetor de forma do rosto</td><td>Motor v1 · camada de reconhecimento</td></tr>
+      <tr><td class="k">construir_pipeline()</td><td>Scaler + PCA + KNN</td><td>ReconhecedorSklearn (implementação)</td></tr>
+      <tr><td class="k">carregar_dataset()</td><td>Varre pastas por CPF, monta X,y</td><td>Repositório de imagens + data loader</td></tr>
+      <tr><td class="k">treinar_modelo()</td><td>Treina e salva joblib</td><td>Serviço de treino + model registry</td></tr>
+      <tr><td class="k">identificar_rosto()</td><td>Detecta, extrai, classifica, limiar</td><td>Endpoint de inferência da API</td></tr>
+      <tr><td class="k">class App (Tkinter)</td><td>Toda a interface e o estado</td><td>Camada de apresentação (cliente fino)</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><p><span class="tag-inline">Observação:</span> a lógica de negócio boa já existe — o trabalho não é jogar fora, é <em>desacoplar</em>. Cada função vira uma peça testável e substituível.</p></div>
+  <div class="pagenum mono">04</div>
+</div>
+
+<!-- ===== 05 VISÃO E ESCOPO ===== -->
+<div class="slide">
+  <span class="kicker">03 — Visão do produto</span>
+  <h2>Objetivos, escopo e não-escopo</h2>
+  <p class="body">Transformar o script num <strong>produto em camadas</strong>, com o reconhecimento isolado atrás de uma interface estável — para que trocar o motor de sklearn por TensorFlow seja uma decisão interna, invisível ao resto do sistema.</p>
+  <div class="callout"><p><span class="tag-inline">Princípio norteador:</span> separar o <em>“o quê”</em> (identificar uma pessoa) do <em>“como”</em> (sklearn hoje, deep learning amanhã). Quem chama o Face ID nunca precisa saber qual motor está por dentro.</p></div>
+  <div class="grid2">
+    <div class="card hl">
+      <div class="n">DENTRO DO ESCOPO</div>
+      <h3>O que faremos</h3>
+      <ul>
+        <li>Modularização em camadas + API REST</li>
+        <li>Banco de dados e storage de imagens</li>
+        <li>Motor v1 (sklearn) refatorado + motor v2 (TensorFlow)</li>
+        <li>Testes, CI/CD, monitoramento e conformidade LGPD</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="n">FORA DO ESCOPO (v1)</div>
+      <h3>O que fica para depois</h3>
+      <ul>
+        <li>App mobile nativo (web responsivo primeiro)</li>
+        <li>Detecção de vivacidade (anti-spoofing) avançada</li>
+        <li>Reconhecimento em vídeo em tempo real multicâmera</li>
+        <li>Integração com catracas/hardware de terceiros</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pagenum mono">05</div>
+</div>
+
+<!-- ===== 06 ARQUITETURA ===== -->
+<div class="slide">
+  <span class="kicker">04 — Arquitetura da solução</span>
+  <h2>Arquitetura em camadas (alvo)</h2>
+  <p class="body">A escalabilidade nasce da separação de responsabilidades. Cada camada só conhece a de baixo por um contrato — nunca pela implementação.</p>
+  <div class="flow">
+    <div class="step"><div class="s">CAMADA 1</div><h4>Apresentação</h4><p>UI web/desktop + captura de câmera. Só desenha e chama a API.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s">CAMADA 2</div><h4>Aplicação / API</h4><p>Cadastro, regras, orquestração, autenticação e logs.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s">CAMADA 3</div><h4>Reconhecimento</h4><p>Interface única · motor sklearn ↔ TensorFlow plugável.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s">CAMADA 4</div><h4>Dados</h4><p>Banco, storage de imagens e registry de modelos.</p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid3">
+    <div class="card"><div class="n">PADRÃO 01</div><h3>Ports & Adapters</h3><p>O núcleo define contratos (ports); sklearn e TensorFlow são adapters plugáveis.</p></div>
+    <div class="card"><div class="n">PADRÃO 02</div><h3>API-first</h3><p>Todo recurso é exposto por API; a UI é apenas mais um cliente.</p></div>
+    <div class="card"><div class="n">PADRÃO 03</div><h3>Stateless + storage</h3><p>Serviço sem estado; imagens e modelos vivem em storage dedicado, permitindo escala horizontal.</p></div>
+  </div>
+  <div class="pagenum mono">06</div>
+</div>
+
+<!-- ===== 07 CONTRATO DO RECONHECEDOR ===== -->
+<div class="slide">
+  <span class="kicker">05 — O coração da escalabilidade</span>
+  <h2>O contrato do reconhecedor</h2>
+  <p class="body">Uma interface única blinda o sistema contra a troca de motor. Enquanto o contrato não muda, sklearn e TensorFlow são intercambiáveis — testáveis, versionáveis e substituíveis peça a peça.</p>
+  <div class="code"><span class="c"># port: o contrato que todo motor deve cumprir</span>
+class Reconhecedor(Protocol):
+    def treinar(self, dataset) -> ModeloInfo: ...
+    def identificar(self, imagem) -> tuple[<span class="k">pessoa</span>, <span class="k">confianca</span>]: ...
+    def versao(self) -> str: ...
+
+<span class="c"># adapters: duas implementações, mesma interface</span>
+class ReconhecedorSklearn(Reconhecedor):   <span class="c"># v1 · HOG+PCA+KNN (hoje)</span>
+class ReconhecedorTensorFlow(Reconhecedor): <span class="c"># v2 · CNN/embeddings (amanhã)</span>
+
+<span class="c"># a API nunca muda — só troca qual adapter injeta:</span>
+motor: Reconhecedor = fabrica(config.MOTOR)  <span class="a"># "sklearn" | "tensorflow"</span>
+pessoa, conf = motor.identificar(frame)</div>
+  <div class="callout amber"><p><span class="tag-inline">Por que isso importa:</span> sem o contrato, migrar para TensorFlow significaria mexer na UI, na API e no banco. Com o contrato, a migração é trocar uma linha de configuração.</p></div>
+  <div class="pagenum mono">07</div>
+</div>
+
+<!-- ===== 08 DADOS E API ===== -->
+<div class="slide">
+  <span class="kicker">06 — Dados e integração</span>
+  <h2>Modelo de dados e API</h2>
+  <div class="grid2">
+    <div>
+      <p class="body small"><span class="soft mono">Entidades principais</span> — saímos de "pastas por CPF" para um modelo relacional com rastreabilidade e consentimento.</p>
+      <div class="code"><span class="k">Pessoa</span> (id, nome, cpf, criado_em, consentimento)
+<span class="k">Imagem</span> (id, pessoa_id, path, qualidade, criada_em)
+<span class="k">Embedding</span> (id, pessoa_id, vetor, motor_versao)
+<span class="k">Modelo</span> (id, versao, motor, metricas, ativo)
+<span class="k">LogAcesso</span> (id, pessoa_id, resultado, conf, ts)</div>
+    </div>
+    <div>
+      <p class="body small"><span class="soft mono">Endpoints REST</span> — a superfície estável que a UI e integrações consomem.</p>
+      <div class="code"><span class="a">POST</span> /pessoas            <span class="c"># cadastra</span>
+<span class="a">POST</span> /pessoas/{id}/fotos  <span class="c"># envia imagem</span>
+<span class="a">POST</span> /treino             <span class="c"># dispara treino</span>
+<span class="a">POST</span> /identificar        <span class="c"># frame -> pessoa,conf</span>
+<span class="a">GET</span>  /modelos/ativo      <span class="c"># versão em produção</span>
+<span class="a">GET</span>  /saude              <span class="c"># health check</span></div>
+    </div>
+  </div>
+  <div class="callout"><p><span class="tag-inline">Ganho direto:</span> com <span class="mono">Embedding</span> como entidade, identificar deixa de exigir "todas as fotos em memória" — vira uma busca por vetor mais próximo, que escala.</p></div>
+  <div class="pagenum mono">08</div>
+</div>
+
+<!-- ===== 09 MOTOR V1 ===== -->
+<div class="slide">
+  <span class="kicker">07 — Motor de reconhecimento · v1</span>
+  <h2>scikit-learn: o motor clássico (hoje)</h2>
+  <p class="body">O motor atual é sólido para o MVP e para poucos usuários. Ele usa <strong>features desenhadas à mão</strong> (HOG) e um classificador por vizinhança.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="n">COMO FUNCIONA</div>
+      <h3>Pipeline sklearn</h3>
+      <ul>
+        <li><b class="soft">HOG</b> — descreve a forma (bordas, direções) do rosto</li>
+        <li><b class="soft">StandardScaler</b> — normaliza a escala das features</li>
+        <li><b class="soft">PCA</b> — reduz dimensão (eigenfaces), remove ruído</li>
+        <li><b class="soft">KNN</b> — classifica pelo vizinho mais próximo + limiar</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="n">FORÇAS E LIMITES</div>
+      <h3>Onde brilha e onde trava</h3>
+      <ul>
+        <li>+ Treina em segundos, roda em CPU, fácil de explicar</li>
+        <li>+ Excelente para dezenas de pessoas</li>
+        <li>– Sensível a iluminação, ângulo e oclusão</li>
+        <li>– KNN guarda tudo: memória e tempo crescem com a base</li>
+      </ul>
+    </div>
+  </div>
+  <div class="code"><span class="c"># já implementado no script — vira o adapter v1</span>
+Pipeline([("scaler", StandardScaler()),
+          ("pca", PCA(n_components=n, whiten=True)),
+          ("knn", KNeighborsClassifier(n_neighbors=1, weights="distance"))])</div>
+  <div class="pagenum mono">09</div>
+</div>
+
+<!-- ===== 10 MOTOR V2 ===== -->
+<div class="slide">
+  <span class="kicker">08 — Motor de reconhecimento · v2</span>
+  <h2>TensorFlow: deep learning (alvo)</h2>
+  <p class="body">O salto central é trocar features "desenhadas à mão" por <strong>embeddings aprendidos</strong>: uma rede neural (CNN) converte cada rosto num vetor, e identificar vira comparar vetores por similaridade.</p>
+  <div class="grid2">
+    <div class="card hl">
+      <div class="n">COMO FUNCIONA</div>
+      <h3>Pipeline TensorFlow</h3>
+      <ul>
+        <li><b class="soft">CNN</b> — extrai características automaticamente da imagem</li>
+        <li><b class="soft">Transfer learning</b> — rede pré-treinada + fine-tuning</li>
+        <li><b class="soft">Embedding</b> — vetor de ~128 dimensões por rosto</li>
+        <li><b class="soft">Similaridade</b> — distância entre vetores num índice</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="n">POR QUE MIGRAR</div>
+      <h3>Ganhos concretos</h3>
+      <ul>
+        <li>+ Robusto a luz, ângulo e expressão</li>
+        <li>+ Cadastrar alguém novo não exige re-treinar tudo</li>
+        <li>+ Escala a milhares via índice vetorial (FAISS)</li>
+        <li>– Exige mais dados, GPU e disciplina de MLOps</li>
+      </ul>
+    </div>
+  </div>
+  <div class="code"><span class="c"># mesma etapa, outro mundo — trocando a "feature"</span>
+<span class="k">v1:</span> rosto -> HOG(forma) -> PCA -> KNN
+<span class="k">v2:</span> rosto -> CNN -> embedding[128] -> similaridade(índice)</div>
+  <div class="pagenum mono">10</div>
+</div>
+
+<!-- ===== 11 MIGRAÇÃO ===== -->
+<div class="slide">
+  <span class="kicker">09 — Estratégia de migração</span>
+  <h2>Como trocar o motor sem parar o sistema</h2>
+  <p class="body mut small">A migração é gradual e reversível. Nenhuma etapa exige "parar tudo e reescrever". Em qualquer ponto é possível voltar ao motor anterior.</p>
+  <div class="stepper">
+    <div class="st"><div class="num">1</div><div><h4>Blindar com o contrato</h4><p>Extrair o motor atual para <span class="mono">ReconhecedorSklearn</span> por trás da interface. Sistema idêntico por fora, desacoplado por dentro.</p></div></div>
+    <div class="st"><div class="num">2</div><div><h4>Prova de conceito (PoC)</h4><p>Consultor de inovação constrói <span class="mono">ReconhecedorTensorFlow</span> e mede acurácia contra o mesmo dataset.</p></div></div>
+    <div class="st"><div class="num">3</div><div><h4>Execução paralela (shadow)</h4><p>Os dois motores rodam lado a lado; o v2 só observa e registra, sem decidir. Comparamos resultados reais.</p></div></div>
+    <div class="st"><div class="num">4</div><div><h4>Troca por configuração</h4><p>Batido o critério de acurácia, ativa-se o v2 via config — com rollback imediato para o v1 se preciso.</p></div></div>
+    <div class="st"><div class="num">5</div><div><h4>Descomissionar o v1</h4><p>Após estabilização, o v1 vira fallback e depois é aposentado. O contrato permanece.</p></div></div>
+  </div>
+  <div class="pagenum mono">11</div>
+</div>
+
+<!-- ===== 12 FASES DA PRODUÇÃO ===== -->
+<div class="slide">
+  <span class="kicker">10 — Processo de software</span>
+  <h2>As fases da produção, do início ao fim</h2>
+  <p class="body">Assim como um pipeline de ML tem começo, meio e fim, a produção do software segue etapas encadeadas — cada uma com entregas e responsáveis claros.</p>
+  <div class="timeline">
+    <div class="ph"><div class="w">FASE 1</div><h4>Descoberta</h4><p>Requisitos, LGPD, escopo, critérios de sucesso.</p></div>
+    <div class="ph"><div class="w">FASE 2</div><h4>Arquitetura</h4><p>Camadas, contratos, banco e stack.</p></div>
+    <div class="ph"><div class="w">FASE 3</div><h4>UX / Design</h4><p>Fluxos, telas e microcopy.</p></div>
+    <div class="ph"><div class="w">FASE 4</div><h4>Desenvolvimento</h4><p>API, motor v1, UI, integração.</p></div>
+    <div class="ph"><div class="w">FASE 5</div><h4>Testes / QA</h4><p>Acurácia, borda, segurança, regressão.</p></div>
+    <div class="ph"><div class="w">FASE 6</div><h4>Deploy / MLOps</h4><p>Produção, monitoramento, evolução v2.</p></div>
+  </div>
+  <div class="callout"><p><span class="tag-inline">Analogia:</span> é o mesmo pipeline do Machine Learning — dados, limpeza, transformação, modelo e avaliação — só que aplicado à construção do produto inteiro, sempre na mesma ordem.</p></div>
+  <div class="divider"></div>
+  <div class="code"><span class="c"># O caminho completo, como no slide de revisão do pipeline:</span>
+<span class="c"># 1. descoberta   -> requisitos + LGPD</span>
+<span class="c"># 2. arquitetura  -> camadas + contrato</span>
+<span class="c"># 3. ux/design    -> fluxo + microcopy</span>
+<span class="c"># 4. dev          -> API + motor v1</span>
+<span class="c"># 5. qa           -> acurácia + segurança</span>
+<span class="c"># 6. deploy       -> produção + evolução p/ v2</span></div>
+  <div class="pagenum mono">12</div>
+</div>
+
+<!-- ===== 13 SCRUM ===== -->
+<div class="slide">
+  <span class="kicker">11 — Metodologia</span>
+  <h2>Como o time trabalha: Scrum</h2>
+  <p class="body">O projeto roda em sprints de duas semanas, com cerimônias que criam ritmo e pontos de inspeção. Ágil aqui não é ritual — é entregar valor cedo e adaptar com feedback.</p>
+  <div class="grid4">
+    <div class="card"><div class="n">EVENTO</div><h3>Planning</h3><p>Define a meta da sprint e o que será entregue.</p></div>
+    <div class="card"><div class="n">EVENTO</div><h3>Daily</h3><p>Sincronização de 15 min: progresso e impedimentos.</p></div>
+    <div class="card"><div class="n">EVENTO</div><h3>Review</h3><p>Mostra o incremento e colhe feedback.</p></div>
+    <div class="card"><div class="n">EVENTO</div><h3>Retro</h3><p>Melhora o processo a cada ciclo.</p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid3">
+    <div class="card"><div class="n">ARTEFATO</div><h3>Product Backlog</h3><p>Tudo que pode ser feito, priorizado pelo PO por valor e risco.</p></div>
+    <div class="card"><div class="n">ARTEFATO</div><h3>Sprint Backlog</h3><p>O recorte que o time se compromete a entregar no ciclo.</p></div>
+    <div class="card"><div class="n">ARTEFATO</div><h3>Incremento</h3><p>Software funcionando ao fim de cada sprint, testável.</p></div>
+  </div>
+  <div class="pagenum mono">13</div>
+</div>
+
+<!-- ===== 14 PAPÉIS ===== -->
+<div class="slide">
+  <span class="kicker">12 — Time de produto</span>
+  <h2>Papéis e responsabilidades na squad</h2>
+  <p class="body mut small">Cada papel atua em pontos específicos do projeto. Nenhum trabalha isolado — o valor nasce da colaboração.</p>
+  <table>
+    <thead><tr><th>Papel</th><th>Contribuição neste projeto</th><th>Entrega principal</th></tr></thead>
+    <tbody>
+      <tr><td class="role">Product Owner</td><td>Prioriza o backlog: cadastro primeiro, depois motor v2; define o valor de cada entrega.</td><td>Backlog priorizado</td></tr>
+      <tr><td class="role">Arquiteto de Soluções</td><td>Desenha camadas, escolhe banco e índice vetorial, define o contrato do reconhecedor.</td><td>Arquitetura + ADRs</td></tr>
+      <tr><td class="role">Consultor de Inovação</td><td>Avalia viabilidade da migração e roda a PoC da CNN em TensorFlow.</td><td>PoC do motor v2</td></tr>
+      <tr><td class="role">Desenvolvedores</td><td>Constroem API, UI, os dois motores e a persistência; código testável.</td><td>Produto funcionando</td></tr>
+      <tr><td class="role">Analista de Testes</td><td>Valida acurácia, falsos positivos/negativos, casos de borda e segurança.</td><td>Suíte de testes + relatório</td></tr>
+      <tr><td class="role">UX Designer + Writer</td><td>Desenham o fluxo de cadastro/identificação e as mensagens de erro, sucesso e rejeição.</td><td>Protótipo + microcopy</td></tr>
+      <tr><td class="role">Scrum Master</td><td>Facilita as cerimônias, remove impedimentos e protege o ritmo do time.</td><td>Fluxo saudável</td></tr>
+    </tbody>
+  </table>
+  <div class="pagenum mono">14</div>
+</div>
+
+<!-- ===== 15 CRONOGRAMA ===== -->
+<div class="slide">
+  <span class="kicker">13 — Planejamento</span>
+  <h2>Cronograma em sprints</h2>
+  <p class="body mut small">Estimativa de referência em sprints de 2 semanas. Cada bloco entrega algo utilizável — o produto nunca fica meses "no escuro".</p>
+  <table>
+    <thead><tr><th>Sprint</th><th>Foco</th><th>Entregável</th></tr></thead>
+    <tbody>
+      <tr><td class="k">S0</td><td>Descoberta, requisitos, LGPD e arquitetura</td><td>Documento de arquitetura + backlog</td></tr>
+      <tr><td class="k">S1–S2</td><td>API + banco + refatorar motor v1 atrás do contrato</td><td>Cadastro e identificação via API</td></tr>
+      <tr><td class="k">S3</td><td>UX do cadastro/identificação + nova interface</td><td>UI integrada à API</td></tr>
+      <tr><td class="k">S4</td><td>Testes, QA, CI/CD e segurança</td><td>Suíte automatizada + pipeline</td></tr>
+      <tr><td class="k">S5–S6</td><td>PoC TensorFlow + execução em shadow</td><td>Motor v2 medido contra o v1</td></tr>
+      <tr><td class="k">S7</td><td>Índice vetorial + troca por configuração</td><td>v2 em produção com rollback</td></tr>
+      <tr><td class="k">S8</td><td>Monitoramento, MLOps e estabilização</td><td>Operação e re-treino versionado</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><p><span class="tag-inline">Marco chave:</span> ao fim da S2 já existe um sistema em camadas funcionando com o motor atual — todo o resto é evolução incremental sobre uma base estável.</p></div>
+  <div class="pagenum mono">15</div>
+</div>
+
+<!-- ===== 16 RISCOS ===== -->
+<div class="slide">
+  <span class="kicker">14 — Gestão de riscos</span>
+  <h2>Riscos e mitigação</h2>
+  <div style="margin-top:6px">
+    <div class="risk"><span class="sev h">ALTO</span><span class="txt"><b>Acurácia insuficiente do v2</b> — a CNN pode não superar o v1 com poucos dados. → Mitigação: transfer learning, aumento de dados e shadow mode antes de trocar.</span></div>
+    <div class="risk"><span class="sev h">ALTO</span><span class="txt"><b>Conformidade LGPD</b> — biometria é dado sensível. → Mitigação: consentimento explícito, cifragem em repouso, minimização e retenção definida.</span></div>
+    <div class="risk"><span class="sev a">MÉDIO</span><span class="txt"><b>Custo de GPU</b> — treino/inferência em deep learning encarece. → Mitigação: inferência por embedding (leve), treino sob demanda, avaliar cloud vs. on-premise.</span></div>
+    <div class="risk"><span class="sev a">MÉDIO</span><span class="txt"><b>Spoofing (foto de foto)</b> — burlar com imagem impressa. → Mitigação: planejar detecção de vivacidade como fase 2 do produto.</span></div>
+    <div class="risk"><span class="sev a">MÉDIO</span><span class="txt"><b>Viés do modelo</b> — desempenho desigual entre grupos. → Mitigação: dataset diverso e métricas segmentadas no QA.</span></div>
+    <div class="risk"><span class="sev l">BAIXO</span><span class="txt"><b>Acoplamento residual</b> — resquícios de UI+ML juntos. → Mitigação: contrato do reconhecedor + revisão de arquitetura por sprint.</span></div>
+  </div>
+  <div class="pagenum mono">16</div>
+</div>
+
+<!-- ===== 17 SEGURANÇA E LGPD ===== -->
+<div class="slide">
+  <span class="kicker">15 — Segurança e conformidade</span>
+  <h2>Segurança, privacidade e LGPD</h2>
+  <p class="body">Reconhecimento facial trata <strong>dado biométrico sensível</strong>. A conformidade não é um extra no fim — é requisito de arquitetura desde o início.</p>
+  <div class="grid3">
+    <div class="card"><div class="n">BASE LEGAL</div><h3>Consentimento</h3><p>Coleta com consentimento explícito e finalidade declarada; direito de revogação e exclusão.</p></div>
+    <div class="card"><div class="n">PROTEÇÃO</div><h3>Cifragem</h3><p>Imagens e embeddings cifrados em repouso e em trânsito; acesso por papel (RBAC).</p></div>
+    <div class="card"><div class="n">MINIMIZAÇÃO</div><h3>Menos é mais</h3><p>Guardar o embedding em vez da foto sempre que possível; retenção com prazo definido.</p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card"><div class="n">RASTREABILIDADE</div><h3>Auditoria</h3><ul><li>Log de todo acesso e identificação</li><li>Versão do modelo registrada por decisão</li><li>Trilha para responder a titulares e à ANPD</li></ul></div>
+    <div class="card"><div class="n">SEGURANÇA APLICADA</div><h3>Defesa em camadas</h3><ul><li>Autenticação e autorização na API</li><li>Validação de entrada e rate limiting</li><li>Segredos fora do código (cofre/variáveis)</li></ul></div>
+  </div>
+  <div class="pagenum mono">17</div>
+</div>
+
+<!-- ===== 18 MÉTRICAS ===== -->
+<div class="slide">
+  <span class="kicker">16 — Qualidade</span>
+  <h2>Métricas e critérios de aceite</h2>
+  <p class="body mut small">O que não se mede não se controla. O motor de IA e o produto têm métricas distintas — ambas com metas acordadas com o PO.</p>
+  <div class="kpi">
+    <div class="b"><div class="big">≥ 98%</div><div class="cap">Taxa de acerto (identificação correta)</div></div>
+    <div class="b"><div class="big">≤ 1%</div><div class="cap">Falsos positivos (aceitar quem não é)</div></div>
+    <div class="b"><div class="big">&lt; 500ms</div><div class="cap">Latência de identificação</div></div>
+    <div class="b"><div class="big">99,9%</div><div class="cap">Disponibilidade da API</div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card"><div class="n">MÉTRICAS DE ML</div><h3>Do modelo</h3><ul><li>Precisão, recall e F1 por pessoa</li><li>Matriz de confusão e curva de limiar</li><li>Desempenho segmentado (checagem de viés)</li></ul></div>
+    <div class="card"><div class="n">CRITÉRIOS DE ACEITE</div><h3>Do produto</h3><ul><li>Fluxo de cadastro completo sem erro</li><li>Rejeição correta de rosto desconhecido</li><li>Rollback do motor testado e funcional</li><li>Conformidade LGPD verificada</li></ul></div>
+  </div>
+  <div class="pagenum mono">18</div>
+</div>
+
+<!-- ===== 19 STACK E CUSTOS ===== -->
+<div class="slide">
+  <span class="kicker">17 — Stack, infraestrutura e custos</span>
+  <h2>Tecnologias e crescimento planejado</h2>
+  <div class="grid3">
+    <div class="card"><div class="n">MVP · V1</div><h3>Base sólida</h3><ul><li>Python + FastAPI</li><li>scikit-learn + OpenCV</li><li>PostgreSQL + storage</li><li>Roda em CPU</li></ul></div>
+    <div class="card"><div class="n">ESCALA · V2</div><h3>Deep learning</h3><ul><li>TensorFlow / Keras</li><li>Índice vetorial (FAISS)</li><li>GPU p/ treino/inferência</li><li>Model registry</li></ul></div>
+    <div class="card"><div class="n">PRODUÇÃO</div><h3>Operação</h3><ul><li>Docker + CI/CD</li><li>Monitoramento de acurácia</li><li>Re-treino versionado (MLOps)</li><li>Backup e observabilidade</li></ul></div>
+  </div>
+  <div class="divider"></div>
+  <p class="body mut small">A escalabilidade é planejada desde o MVP: a API e o contrato já existem na v1, então a chegada do TensorFlow e do índice vetorial é uma <span class="lime">substituição de peça</span>, não uma reconstrução. Custo de GPU só entra na fase de escala, quando o valor já está comprovado.</p>
+  <div class="callout amber"><p><span class="tag-inline">Decisão de custo:</span> começar em CPU com sklearn mantém o investimento baixo até validar o produto; a GPU entra apenas quando a base de usuários justificar o motor v2.</p></div>
+  <div class="pagenum mono">19</div>
+</div>
+
+<!-- ===== 20 ROADMAP FINAL ===== -->
+<div class="slide">
+  <span class="kicker">18 — Conclusão</span>
+  <h2>Roadmap e próximos passos</h2>
+  <div class="grid4">
+    <div class="card"><div class="n">TRIMESTRE 1</div><h3>Fundação</h3><p>Camadas, API, banco e motor v1 refatorado atrás do contrato.</p></div>
+    <div class="card"><div class="n">TRIMESTRE 2</div><h3>Qualidade</h3><p>UX nova, testes, CI/CD, segurança e conformidade LGPD.</p></div>
+    <div class="card hl"><div class="n">TRIMESTRE 3</div><h3>Inteligência</h3><p>PoC + motor TensorFlow em shadow e troca por configuração.</p></div>
+    <div class="card"><div class="n">TRIMESTRE 4</div><h3>Escala</h3><p>Índice vetorial, MLOps, monitoramento e anti-spoofing (fase 2).</p></div>
+  </div>
+  <div class="divider"></div>
+  <p class="body">O projeto entrega valor desde a primeira sprint e trata a evolução de IA como o que ela é: uma troca de peça atrás de uma interface estável. Começamos simples, medimos, e só então escalamos — cada avanço sobre uma base que não precisa ser reescrita.</p>
+  <div class="final-band"><p>script único → sistema em camadas → sklearn hoje, TensorFlow amanhã, sem reescrever o resto</p></div>
+  <div class="pagenum mono">20</div>
+</div>
+
+<div class="footer-note">MATERIAL DE APOIO · SENAI/SC · FIESC — PROPOSTA DE PROJETO v0.2 (EXPANDIDA) · USO DIDÁTICO E DE PLANEJAMENTO</div>
+
+</body>
+</html>

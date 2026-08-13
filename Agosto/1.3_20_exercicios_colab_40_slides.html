@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 Exercícios Práticos — Python + Scikit-learn para Colab</title>
+<style>
+  :root{
+    --bg:#141414;
+    --bg-deep:#0e0f0e;
+    --panel:#131412;
+    --border:#2c4a1c;
+    --border-glow:#6a9d39;
+    --green:#7bc444;
+    --green-bright:#8fdb52;
+    --green-dim:#3d5c28;
+    --code-green:#8fbf6a;
+    --code-comment:#5c7a49;
+    --code-string:#d8b36a;
+    --code-kw:#7aa8d8;
+    --code-num:#c98fd8;
+    --text:#c9c9c7;
+    --text-dim:#8b8b88;
+    --white:#f2f2f0;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:#000;
+    font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+    overflow:hidden;
+  }
+  #stage{
+    width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:#000;
+  }
+  .slide{
+    position:relative;
+    width:min(92vw, 155vh);
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(ellipse at 8% 8%, rgba(40,80,20,0.35), transparent 40%),
+      linear-gradient(135deg, #171c15 0%, #101210 40%, #0c0d0c 100%);
+    border:1.5px solid var(--border-glow);
+    border-radius:22px;
+    box-shadow:
+      0 0 0 1px rgba(122,196,68,0.08),
+      0 0 40px rgba(90,160,50,0.12),
+      inset 0 0 60px rgba(0,0,0,0.5);
+    overflow:hidden;
+    display:none;
+    padding:clamp(20px,3.6vw,48px) clamp(24px,4vw,56px);
+    color:var(--text);
+  }
+  .slide.active{display:block;}
+
+  /* dot wave pattern bottom-right, like reference template */
+  .dots{
+    position:absolute;
+    right:-40px;bottom:-40px;
+    width:56%;height:70%;
+    pointer-events:none;
+    opacity:0.9;
+  }
+
+  .eyebrow{
+    font-size:clamp(10px,1vw,13px);
+    letter-spacing:3px;
+    color:var(--green);
+    font-weight:700;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    opacity:0.85;
+  }
+  h1.title{
+    font-size:clamp(20px,2.6vw,34px);
+    color:var(--green-bright);
+    font-weight:800;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    margin:0 0 clamp(14px,2vw,22px) 0;
+    text-shadow:0 0 18px rgba(120,200,70,0.25);
+  }
+  .subtitle{
+    color:var(--white);
+    font-size:clamp(13px,1.3vw,17px);
+    margin-bottom:14px;
+    line-height:1.5;
+    max-width:92%;
+  }
+  p.body-line{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.55;
+    color:var(--text);
+    margin:0 0 10px 0;
+    max-width:96%;
+  }
+  .analogia{
+    font-size:clamp(12px,1.15vw,15px);
+    line-height:1.5;
+    margin:6px 0 16px 0;
+    color:var(--text);
+  }
+  .analogia b{color:var(--green-bright);}
+  .label-strong{color:var(--green-bright);font-weight:700;}
+
+  .steps{
+    list-style:none;
+    margin:8px 0 0 0;
+    padding:0;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    font-size:clamp(11.5px,1.05vw,14px);
+    line-height:1.5;
+    color:var(--text);
+    margin-bottom:7px;
+    padding-left:30px;
+    position:relative;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;left:0;top:-1px;
+    width:20px;height:20px;
+    border:1px solid var(--border-glow);
+    border-radius:50%;
+    color:var(--green-bright);
+    font-size:11px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(122,196,68,0.06);
+  }
+  .steps li b{color:var(--white);}
+
+  .two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:clamp(18px,2.5vw,36px);
+  }
+  .card{
+    border:1px solid rgba(122,196,68,0.25);
+    background:rgba(122,196,68,0.04);
+    border-radius:12px;
+    padding:clamp(10px,1.4vw,16px);
+  }
+  .card h3{
+    margin:0 0 8px 0;
+    color:var(--green-bright);
+    font-size:clamp(11px,1.05vw,14px);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+
+  pre.code{
+    margin:10px 0 0 0;
+    background:#0b0c0a;
+    border:1px solid rgba(122,196,68,0.22);
+    border-radius:10px;
+    padding:clamp(10px,1.4vw,16px);
+    overflow-y:auto;
+    max-height:100%;
+    font-family:'Consolas','SFMono-Regular',Menlo,monospace;
+    font-size:clamp(9.5px,0.85vw,12.5px);
+    line-height:1.55;
+    color:var(--code-green);
+    white-space:pre;
+  }
+  pre.code::-webkit-scrollbar{width:8px;}
+  pre.code::-webkit-scrollbar-thumb{background:var(--border-glow);border-radius:6px;}
+  .cm{color:var(--code-comment);}
+  .st{color:var(--code-string);}
+  .kw{color:var(--code-kw);}
+  .nm{color:var(--code-num);}
+
+  .code-wrap{height:calc(100% - 118px);}
+
+  .footer-badge{
+    position:absolute;
+    bottom:14px;left:clamp(24px,4vw,56px);
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .pagenum{
+    position:absolute;
+    bottom:12px;right:20px;
+    font-size:11px;
+    color:var(--green-bright);
+    font-weight:700;
+    z-index:5;
+  }
+
+  /* cover slide */
+  .cover{
+    display:flex;flex-direction:column;justify-content:center;height:100%;
+  }
+  .cover .kicker{color:var(--green);letter-spacing:4px;font-size:clamp(10px,1vw,13px);text-transform:uppercase;font-weight:700;margin-bottom:16px;}
+  .cover h1{
+    font-size:clamp(26px,4.2vw,52px);
+    color:var(--green-bright);
+    line-height:1.15;
+    margin:0 0 18px 0;
+    font-weight:800;
+    text-shadow:0 0 24px rgba(120,200,70,0.3);
+  }
+  .cover p{
+    font-size:clamp(13px,1.3vw,17px);
+    color:var(--text);
+    max-width:70%;
+    line-height:1.6;
+  }
+  .cover .tag{
+    display:inline-block;margin-top:22px;
+    border:1px solid var(--border-glow);
+    color:var(--green-bright);
+    padding:6px 16px;border-radius:30px;
+    font-size:12px;letter-spacing:1px;
+  }
+
+  .index-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:8px 30px;
+    margin-top:10px;
+  }
+  .index-grid .idx-item{
+    font-size:clamp(11.5px,1.1vw,14px);
+    color:var(--text);
+    padding:7px 0;
+    border-bottom:1px dashed rgba(122,196,68,0.2);
+    display:flex;gap:10px;
+  }
+  .index-grid .idx-item span.n{color:var(--green-bright);font-weight:700;min-width:20px;}
+
+  .table-mini{width:100%;border-collapse:collapse;margin-top:8px;}
+  .table-mini th,.table-mini td{
+    text-align:left;padding:6px 8px;
+    font-size:clamp(10.5px,0.95vw,13px);
+    border-bottom:1px solid rgba(122,196,68,0.15);
+    color:var(--text);
+  }
+  .table-mini th{color:var(--green-bright);text-transform:uppercase;font-size:10.5px;letter-spacing:0.5px;}
+
+  /* nav controls */
+  .nav-zone{position:fixed;top:0;bottom:0;width:20%;z-index:20;cursor:pointer;}
+  .nav-zone.left{left:0;}
+  .nav-zone.right{right:0;}
+  .navbar{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;
+    background:rgba(10,14,10,0.85);
+    border:1px solid var(--border-glow);
+    padding:8px 16px;border-radius:30px;
+    z-index:30;
+    backdrop-filter:blur(6px);
+  }
+  .navbtn{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--border-glow);
+    background:rgba(122,196,68,0.08);
+    color:var(--green-bright);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:16px;user-select:none;
+    transition:background .15s;
+  }
+  .navbtn:hover{background:rgba(122,196,68,0.22);}
+  .counter{color:var(--text);font-size:12.5px;min-width:56px;text-align:center;letter-spacing:0.5px;}
+  .progress-track{
+    position:fixed;top:0;left:0;height:3px;width:100%;
+    background:rgba(122,196,68,0.08);z-index:30;
+  }
+  .progress-fill{height:100%;background:var(--green-bright);transition:width .25s;}
+
+  @media (max-width:700px){
+    .two-col{grid-template-columns:1fr;}
+    .index-grid{grid-template-columns:1fr;}
+    .cover p{max-width:100%;}
+  }
+
+  code{
+    background:rgba(122,196,68,0.10);
+    padding:1px 5px;border-radius:4px;
+    font-family:'Consolas',Menlo,monospace;
+    font-size:0.92em;
+    color:var(--code-green);
+  }
+  .code-wrap.small{height:auto;max-height:38%;margin-top:6px;}
+  .code-wrap.small pre.code{max-height:160px;}
+  .out-wrap{
+    margin-top:8px;
+    border:1px solid rgba(216,179,106,0.35);
+    border-radius:10px;
+    background:#151310;
+    overflow:hidden;
+  }
+  .out-label{
+    font-size:10px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--code-string);
+    background:rgba(216,179,106,0.08);
+    padding:5px 12px;
+    border-bottom:1px solid rgba(216,179,106,0.2);
+  }
+  pre.out{
+    margin:0;padding:clamp(8px,1.2vw,14px);
+    font-family:'Consolas','SFMono-Regular',Menlo,monospace;
+    font-size:clamp(9.5px,0.85vw,12px);
+    line-height:1.5;
+    color:#d8d8d5;
+    white-space:pre;
+    max-height:120px;
+    overflow-y:auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div id="stage"></div>
+
+<div class="nav-zone left" onclick="prevSlide()" title="Anterior"></div>
+<div class="nav-zone right" onclick="nextSlide()" title="Próximo"></div>
+
+<div class="navbar">
+  <div class="navbtn" onclick="prevSlide()">&#8592;</div>
+  <div class="counter" id="counter">1 / 40</div>
+  <div class="navbtn" onclick="nextSlide()">&#8594;</div>
+</div>
+
+<script>
+const DOTS_SVG = `
+<svg class="dots" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dotGlow" cx="100%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#7bc444" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#3d5c28" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="300" fill="url(#dotGlow)"/>
+  __DOTS__
+  <path d="M 60 260 Q 160 200 260 230 T 400 200" stroke="#7bc444" stroke-opacity="0.35" fill="none" stroke-width="1.2"/>
+  <path d="M 90 290 Q 190 230 290 260 T 430 220" stroke="#7bc444" stroke-opacity="0.22" fill="none" stroke-width="1"/>
+</svg>`;
+
+function genDots(){
+  let out = '';
+  const rows = 14, cols = 20;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const x = 400 - c*20 + (r%2?10:0);
+      const y = 300 - r*20;
+      if(x<0||y<0) continue;
+      const dist = Math.sqrt(Math.pow(400-x,2)+Math.pow(300-y,2));
+      const op = Math.max(0, 1 - dist/430);
+      if(op < 0.04) continue;
+      const rad = 1.1 + op*1.6;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(2)}" fill="#8fdb52" fill-opacity="${(op*0.9).toFixed(2)}"/>`;
+    }
+  }
+  return out;
+}
+const DOTS_MARKUP = DOTS_SVG.replace('__DOTS__', genDots());
+</script>
+
+<script>
+const SLIDES = [{"type": "cover", "kicker": "20 Exercícios Práticos · Python + Scikit-learn", "title": "20 Exercícios Práticos de Python e Scikit-learn para Google Colab", "body": "Vinte mini-projetos prontos para rodar no Google Colab, cada um com o código, o resultado real da execução e a explicação didática de por que aquele resultado faz sentido. Da regressão linear ao pipeline completo de Machine Learning.", "tag": "Copie · Cole no Colab · Execute · Entenda o resultado"}, {"type": "content", "eyebrow": "Exercício 01/20 · Conceito", "title": "Regressão Linear Simples (Preço de Imóveis)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Prever um valor numérico contínuo — o preço de um imóvel — a partir de uma única característica: o tamanho em metros quadrados.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>É o exemplo mais simples de regressão: existe uma relação praticamente linear entre tamanho e preço. Serve como porta de entrada para qualquer problema de previsão de valores (vendas, salários, temperatura).</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como traçar, à mão, a reta que melhor passa no meio de uma nuvem de pontos em um gráfico — só que o modelo faz essa conta de forma exata, minimizando o erro total.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 01/20 · Código & Resultado", "title": "Regressão Linear Simples (Preço de Imóveis)", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Dados: Tamanho (m2) e Preço (R$)</span>\nX = np.array([[<span class='nm'>50</span>], [<span class='nm'>70</span>], [<span class='nm'>80</span>], [<span class='nm'>100</span>], [<span class='nm'>120</span>]])\ny = np.array([<span class='nm'>150000</span>, <span class='nm'>200000</span>, <span class='nm'>230000</span>, <span class='nm'>280000</span>, <span class='nm'>350000</span>])\n\nmodel = LinearRegression()\nmodel.fit(X, y)\n\nprevisao = model.predict([[<span class='nm'>90</span>]])\nprint(f<span <span class='kw'>class</span>='st'>\"Preço estimado para 90m2: R$ {previsao[<span class='nm'>0</span>]:.2f}\"</span>)\n<span class='cm'># O modelo traça uma reta que melhor se ajusta aos pontos de dados.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Preço estimado para 90m2: R$ 258972.60</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> O valor faz sentido: 90m² está entre 80m² (R$ 230.000) e 100m² (R$ 280.000), e a previsão (R$ 258.972,60) cai exatamente nesse intervalo, seguindo a tendência de crescimento quase constante do preço por metro quadrado nos dados de treino.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 02/20 · Conceito", "title": "Classificação Binária (Aprovação de Alunos)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Usar Regressão Logística para decidir entre duas classes possíveis: Aprovado (1) ou Reprovado (0), com base nas horas de estudo.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Diferente da regressão linear, aqui a saída não é um número livre — é uma probabilidade entre 0 e 1, convertida depois em uma decisão binária. É a base de qualquer classificador simples (spam/não-spam, doente/saudável, fraude/não-fraude).</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> a função sigmoide é como um funil: não importa o quão extremo seja o valor de entrada, a saída sempre é espremida para caber entre 0% e 100% de chance.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 02/20 · Código & Resultado", "title": "Classificação Binária (Aprovação de Alunos)", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Horas de estudo e Resultado (1=Aprovado, 0=Reprovado)</span>\nX = np.array([[<span class='nm'>1</span>], [<span class='nm'>2</span>], [<span class='nm'>3</span>], [<span class='nm'>5</span>], [<span class='nm'>6</span>], [<span class='nm'>8</span>]]).reshape(-<span class='nm'>1</span>, <span class='nm'>1</span>)\ny = np.array([<span class='nm'>0</span>, <span class='nm'>0</span>, <span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>1</span>, <span class='nm'>1</span>])\n\nmodel = LogisticRegression()\nmodel.fit(X, y)\n\nprob = model.predict_proba([[<span class='nm'>4</span>]])[<span class='nm'>0</span>][<span class='nm'>1</span>]\nprint(f<span <span class='kw'>class</span>='st'>\"Probabilidade de aprovação com 4h de estudo: {prob:.<span class='nm'>2</span>%}\"</span>)\n<span class='cm'># A função sigmoide converte a saída em uma probabilidade entre 0 e 1.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Probabilidade de aprovação com 4h de estudo: 49.00%</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> 4 horas de estudo fica bem no meio do intervalo observado (3h = reprovado, 5h = aprovado), então o modelo devolve uma probabilidade próxima de 50% — reflexo exato da incerteza que existe nessa fronteira entre as duas classes.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 03/20 · Conceito", "title": "Tratamento de Dados Ausentes (Imputação)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Preencher valores 'NaN' (nulos/ausentes) em um dataset, usando a média da coluna como substituto.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Praticamente todo dataset do mundo real tem valores faltando (um sensor que falhou, um formulário não preenchido). A maioria dos algoritmos de Machine Learning simplesmente quebra se receber um NaN — então tratar isso é um passo quase obrigatório antes de qualquer treinamento.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como estimar a nota que faltou de um aluno que não fez uma prova, usando a média das notas dos colegas como um palpite razoável — não é perfeito, mas é muito melhor do que deixar a lacuna em branco.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 03/20 · Código & Resultado", "title": "Tratamento de Dados Ausentes (Imputação)", "html": "\n    <div class='code-wrap small'><pre class='code'>data = {<span <span class='kw'>class</span>='st'>'Idade'</span>: [<span class='nm'>25</span>, <span class='nm'>30</span>, np.nan, <span class='nm'>35</span>, <span class='nm'>40</span>], <span <span class='kw'>class</span>='st'>'Salario'</span>: [<span class='nm'>2000</span>, np.nan, <span class='nm'>3000</span>, <span class='nm'>3500</span>, <span class='nm'>4000</span>]}\ndf = pd.DataFrame(data)\n\nimputer = SimpleImputer(strategy=<span <span class='kw'>class</span>='st'>'mean'</span>)\ndf_limpo = pd.DataFrame(imputer.fit_transform(df), columns=df.columns)\n\nprint(<span <span class='kw'>class</span>='st'>\"Dados após preencher valores nulos com a média:\"</span>)\nprint(df_limpo)\n<span class='cm'># Essencial para evitar erros em algoritmos que não aceitam valores nulos.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Dados após preencher valores nulos com a média:\n   Idade  Salario\n0   25.0   2000.0\n1   30.0   3125.0\n2   32.5   3000.0\n3   35.0   3500.0\n4   40.0   4000.0</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> O NaN da linha 2 (Idade) virou 32.5 — a média de 25, 30, 35 e 40. O NaN da linha 1 (Salário) virou 3125.0 — a média de 2000, 3000, 3500 e 4000. Nenhum outro valor foi alterado: a imputação só toca exatamente onde faltava dado.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 04/20 · Conceito", "title": "Codificação de Variáveis Categóricas (One-Hot Encoding)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Transformar uma coluna de texto (categorias como 'Vermelho', 'Azul', 'Verde') em colunas numéricas binárias que o algoritmo consegue processar.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Modelos de Machine Learning trabalham com números, não com palavras. Simplesmente numerar as categorias (Vermelho=1, Azul=2, Verde=3) criaria uma falsa relação de ordem/distância entre elas. O One-Hot Encoding resolve isso criando uma coluna binária por categoria.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como substituir a pergunta 'qual sua cor favorita?' por três perguntas de sim/não separadas: 'é vermelho?', 'é azul?', 'é verde?' — cada uma respondida com 0 ou 1, sem sugerir que uma cor é 'maior' ou 'menor' que outra.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 04/20 · Código & Resultado", "title": "Codificação de Variáveis Categóricas (One-Hot Encoding)", "html": "\n    <div class='code-wrap small'><pre class='code'>df = pd.DataFrame({<span <span class='kw'>class</span>='st'>'Cor'</span>: [<span <span class='kw'>class</span>='st'>'Vermelho'</span>, <span <span class='kw'>class</span>='st'>'Azul'</span>, <span <span class='kw'>class</span>='st'>'Verde'</span>, <span <span class='kw'>class</span>='st'>'Azul'</span>]})\nencoder = OneHotEncoder(sparse_output=<span class='kw'>False</span>)\nencoded = encoder.fit_transform(df[[<span <span class='kw'>class</span>='st'>'Cor'</span>]])\n\ndf_encoded = pd.DataFrame(encoded, columns=encoder.get_feature_names_out())\nprint(<span <span class='kw'>class</span>='st'>\"Categorias transformadas em colunas binárias:\"</span>)\nprint(df_encoded)\n<span class='cm'># Cria uma coluna para cada categoria, marcando 1 onde ela ocorre.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Categorias transformadas em colunas binárias:\n   Cor_Azul  Cor_Verde  Cor_Vermelho\n0       0.0        0.0           1.0\n1       1.0        0.0           0.0\n2       0.0        1.0           0.0\n3       1.0        0.0           0.0</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Cada linha tem exatamente um '1' — na coluna da cor que ela representa. A linha 0 era 'Vermelho', então só Cor_Vermelho = 1. As linhas 1 e 3 eram 'Azul', então ambas têm Cor_Azul = 1 e são idênticas nessas colunas.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 05/20 · Conceito", "title": "Escalonamento de Features (StandardScaler)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Colocar todas as variáveis na mesma escala — média 0 e desvio padrão 1 — antes de treinar o modelo.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Se uma variável varia de 0 a 1.000.000 e outra varia de 0 a 1, algoritmos baseados em distância (KMeans, KNN, SVM) vão dar peso desproporcional à variável de maior magnitude, mesmo que ela não seja mais importante. O escalonamento resolve isso.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como converter todas as medidas de uma receita para a mesma unidade antes de somar — não dá para somar '3 xícaras' com '200 gramas' diretamente sem antes colocá-las na mesma escala de comparação.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 05/20 · Código & Resultado", "title": "Escalonamento de Features (StandardScaler)", "html": "\n    <div class='code-wrap small'><pre class='code'>data = np.array([[<span class='nm'>10</span>, <span class='nm'>0.001</span>], [<span class='nm'>20</span>, <span class='nm'>0.002</span>], [<span class='nm'>30</span>, <span class='nm'>0.005</span>]])\nscaler = StandardScaler()\nscaled_data = scaler.fit_transform(data)\n\nprint(<span <span class='kw'>class</span>='st'>\"Dados escalonados (importante para algoritmos de distância):\"</span>)\nprint(scaled_data)\n<span class='cm'># Evita que variáveis com números grandes dominem variáveis com números pequenos.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Dados escalonados (importante para algoritmos de distância):\n[[-1.22474487 -0.98058068]\n [ 0.         -0.39223227]\n [ 1.22474487  1.37281295]]</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Antes, a 1ª coluna variava entre 10 e 30, e a 2ª entre 0.001 e 0.005 — escalas completamente diferentes. Depois do StandardScaler, as duas colunas passam a variar aproximadamente entre -1.2 e 1.4, na mesma régua — agora comparáveis de forma justa.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 06/20 · Conceito", "title": "Divisão Treino e Teste", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Separar o dataset em duas partes: uma para o modelo aprender (treino) e outra, nunca vista, para verificar se ele realmente aprendeu (teste).</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Sem essa separação, não há como saber se o modelo generalizou o padrão ou apenas decorou os dados — é a base de qualquer avaliação honesta de Machine Learning.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é a diferença entre estudar com uma lista de exercícios e fazer a prova com questões diferentes da lista — só assim se mede o aprendizado de verdade, e não a memorização.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 06/20 · Código & Resultado", "title": "Divisão Treino e Teste", "html": "\n    <div class='code-wrap small'><pre class='code'>X = np.arange(<span class='nm'>20</span>).reshape(-<span class='nm'>1</span>, <span class='nm'>1</span>)\ny = np.array([<span class='nm'>0</span>]*<span class='nm'>10</span> + [<span class='nm'>1</span>]*<span class='nm'>10</span>)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=<span class='nm'>0.2</span>, random_state=<span class='nm'>42</span>)\n\nprint(f<span <span class='kw'>class</span>='st'>\"Total: {len(X)}, Treino: {len(X_train)}, Teste: {len(X_test)}\"</span>)\n<span class='cm'># O random_state garante que a divisão seja a mesma toda vez que rodar.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Total: 20, Treino: 16, Teste: 4</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Com test_size=0.2, exatamente 20% dos 20 exemplos (4 amostras) vão para o teste, e os 80% restantes (16 amostras) vão para o treino — a proporção pedida foi respeitada com exatidão.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 07/20 · Conceito", "title": "Árvore de Decisão para Classificação", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Criar um modelo que aprende regras do tipo 'se-então' a partir dos dados — aqui, decidir se vale a pena jogar tênis dado o clima e o vento.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Árvores de decisão são o modelo mais fácil de interpretar visualmente: qualquer pessoa consegue seguir o caminho de perguntas que leva à decisão final, sem precisar entender matemática por trás.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é o mesmo raciocínio de um fluxograma de triagem: 'está chovendo? se sim, vá para a pergunta seguinte; se não, vá para outra' — uma sequência de perguntas de sim/não até chegar numa conclusão.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 07/20 · Código & Resultado", "title": "Árvore de Decisão para Classificação", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Exemplo: Jogar tênis (Clima: 0=Sol, 1=Chuva; Vento: 0=Fraco, 1=Forte)</span>\nX = [[<span class='nm'>0</span>, <span class='nm'>0</span>], [<span class='nm'>0</span>, <span class='nm'>1</span>], [<span class='nm'>1</span>, <span class='nm'>0</span>], [<span class='nm'>1</span>, <span class='nm'>1</span>]]\ny = [<span class='nm'>1</span>, <span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>0</span>]  <span class='cm'># 1=Sim, 0=Não</span>\n\nclf = DecisionTreeClassifier()\nclf.fit(X, y)\n\nprevisao = clf.predict([[<span class='nm'>0</span>, <span class='nm'>1</span>]])\nprint(f<span <span class='kw'>class</span>='st'>\"Previsão para Sol com Vento Forte: {'Sim' <span class='kw'>if</span> previsao[<span class='nm'>0</span>]==<span class='nm'>1</span> <span class='kw'>else</span> 'Não'}\"</span>)\n<span class='cm'># Árvores são fáceis de interpretar visualmente.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Previsão para Sol com Vento Forte: Não</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Olhando os dados de treino, [Sol, Fraco] e [Chuva, Fraco] resultam em 'Sim', enquanto [Sol, Forte] e [Chuva, Forte] resultam em 'Não' — o vento forte é o fator decisivo nesse pequeno conjunto, e é exatamente essa regra que a árvore aprendeu.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 08/20 · Conceito", "title": "Floresta Aleatória (Random Forest)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Treinar várias árvores de decisão diferentes sobre o dataset Iris (flores) e combiná-las para obter um modelo mais robusto — e medir a importância de cada característica da flor.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Uma única árvore de decisão tende a 'decorar' os dados de treino (overfitting). Ao combinar dezenas delas, cada uma vendo uma amostra ligeiramente diferente dos dados, o Random Forest reduz esse risco e melhora a precisão geral.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é a diferença entre confiar na opinião de uma única pessoa e reunir um comitê de especialistas que votam — a decisão do grupo tende a ser mais equilibrada do que a de qualquer indivíduo isolado.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 08/20 · Código & Resultado", "title": "Floresta Aleatória (Random Forest)", "html": "\n    <div class='code-wrap small'><pre class='code'>X, y = load_iris(return_X_y=<span class='kw'>True</span>)\nrf = RandomForestClassifier(n_estimators=<span class='nm'>10</span>, random_state=<span class='nm'>42</span>)\nrf.fit(X, y)\n\nimportancia = rf.feature_importances_\nprint(<span <span class='kw'>class</span>='st'>\"Importância de cada característica das flores Iris:\"</span>)\nprint(importancia)\n<span class='cm'># Reduz o risco de 'overfitting' (decorar os dados de treino).</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Importância de cada característica das flores Iris:\n[0.1292683  0.01582194 0.4447404  0.41016935]</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> As duas últimas características (comprimento e largura da pétala) somam quase 86% da importância total (0.44 + 0.41), enquanto a largura da sépala (2ª posição) quase não influencia (0.016) — a floresta descobriu sozinha que as pétalas são muito mais decisivas que as sépalas para diferenciar as espécies.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 09/20 · Conceito", "title": "Agrupamento de Clientes (K-Means)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Agrupar pontos de dados semelhantes em clusters, sem que ninguém precise dizer previamente quais são os grupos — aprendizado não supervisionado.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Em segmentação de mercado, muitas vezes não temos rótulos prontos ('cliente tipo A', 'cliente tipo B') — o KMeans descobre esses grupos sozinho, olhando apenas a proximidade entre os pontos.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como separar convidados de uma festa em mesas, sem nenhuma lista prévia, apenas observando quem fica naturalmente mais perto de quem durante a conversa.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 09/20 · Código & Resultado", "title": "Agrupamento de Clientes (K-Means)", "html": "\n    <div class='code-wrap small'><pre class='code'>X = np.array([[<span class='nm'>1</span>, <span class='nm'>2</span>], [<span class='nm'>1</span>, <span class='nm'>4</span>], [<span class='nm'>1</span>, <span class='nm'>0</span>], [<span class='nm'>10</span>, <span class='nm'>2</span>], [<span class='nm'>10</span>, <span class='nm'>4</span>], [<span class='nm'>10</span>, <span class='nm'>0</span>]])\nkmeans = KMeans(n_clusters=<span class='nm'>2</span>, random_state=<span class='nm'>0</span>, n_init=<span <span class='kw'>class</span>='st'>'auto'</span>)\nkmeans.fit(X)\n\nprint(<span <span class='kw'>class</span>='st'>\"Centros dos grupos encontrados:\"</span>)\nprint(kmeans.cluster_centers_)\nprint(<span <span class='kw'>class</span>='st'>\"Grupos atribuídos a cada ponto:\"</span>, kmeans.labels_)\n<span class='cm'># Ideal para segmentação de mercado e perfis de consumo.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Centros dos grupos encontrados:\n[[10.  2.]\n [ 1.  2.]]\nGrupos atribuídos a cada ponto: [1 1 1 0 0 0]</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Os 6 pontos formam claramente duas 'nuvens': três com x=1 e três com x=10. O KMeans encontrou exatamente esses dois centros ([1,2] e [10,2]) e atribuiu os rótulos 1 e 0 de acordo — confirmando visualmente o que já era intuitivo olhando os dados.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 10/20 · Conceito", "title": "Redução de Dimensionalidade (PCA)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Resumir um conjunto de 10 variáveis em apenas 2 'componentes principais', mantendo o máximo possível da informação original.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Datasets com muitas colunas são difíceis de visualizar e podem sofrer da 'maldição da dimensionalidade'. O PCA encontra as combinações de variáveis que mais explicam a variação dos dados, permitindo visualizar tudo em um gráfico 2D.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como resumir um livro de 300 páginas em uma sinopse de 2 parágrafos — você perde detalhes, mas mantém a essência da história.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 10/20 · Código & Resultado", "title": "Redução de Dimensionalidade (PCA)", "html": "\n    <div class='code-wrap small'><pre class='code'>X = np.random.rand(<span class='nm'>100</span>, <span class='nm'>10</span>)  <span class='cm'># 100 amostras, 10 variáveis</span>\npca = PCA(n_components=<span class='nm'>2</span>)\nX_reduzido = pca.fit_transform(X)\n\nprint(f<span <span class='kw'>class</span>='st'>\"Formato original: {X.shape}\"</span>)\nprint(f<span <span class='kw'>class</span>='st'>\"Formato após PCA: {X_reduzido.shape}\"</span>)\n<span class='cm'># Útil para visualização de dados complexos em gráficos 2D.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Formato original: (100, 10)\nFormato após PCA: (100, 2)</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> As 100 amostras continuam existindo, mas cada uma passou de 10 números para apenas 2 — as colunas foram comprimidas de 10 para 2 componentes principais, prontas para serem plotadas em um gráfico de dispersão comum.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 11/20 · Conceito", "title": "Classificação de E-mails Spam", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Identificar mensagens indesejadas (spam) transformando o texto em números (vetorização) e classificando com Regressão Logística.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>É o exemplo clássico de Processamento de Linguagem Natural (NLP) aplicado: o computador não lê palavras, então primeiro convertemos o texto em contagens de palavras antes de qualquer classificação.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> o CountVectorizer funciona como contar quantas vezes cada palavra do dicionário aparece em cada mensagem — uma 'ficha de contagem' que o modelo consegue processar numericamente.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 11/20 · Código & Resultado", "title": "Classificação de E-mails Spam", "html": "\n    <div class='code-wrap small'><pre class='code'>data = {<span <span class='kw'>class</span>='st'>'text'</span>: [<span <span class='kw'>class</span>='st'>'Ganhe dinheiro fácil!'</span>, <span <span class='kw'>class</span>='st'>'Olá, tudo bem?'</span>, <span <span class='kw'>class</span>='st'>'Prêmio acumulado!'</span>, <span <span class='kw'>class</span>='st'>'Reunião amanhã.'</span>],\n        <span <span class='kw'>class</span>='st'>'label'</span>: [<span <span class='kw'>class</span>='st'>'spam'</span>, <span <span class='kw'>class</span>='st'>'ham'</span>, <span <span class='kw'>class</span>='st'>'spam'</span>, <span <span class='kw'>class</span>='st'>'ham'</span>]}\ndf = pd.DataFrame(data)\nvectorizer = CountVectorizer()\nX = vectorizer.fit_transform(df[<span <span class='kw'>class</span>='st'>'text'</span>])\ny = df[<span <span class='kw'>class</span>='st'>'label'</span>]\n\nmodel = LogisticRegression()\nmodel.fit(X, y)\n\nteste = vectorizer.transform([<span <span class='kw'>class</span>='st'>'Você ganhou um prêmio!'</span>])\nprint(f<span <span class='kw'>class</span>='st'>\"Previsão para nova mensagem: {model.predict(teste)[<span class='nm'>0</span>]}\"</span>)\n<span class='cm'># Transforma palavras em frequências numéricas para o modelo processar.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Previsão para nova mensagem: spam</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> A frase de teste contém 'ganhou' e 'prêmio' — palavras que já apareceram nas duas mensagens de treino rotuladas como spam ('Ganhe dinheiro fácil!' e 'Prêmio acumulado!'). O modelo associou esse vocabulário ao rótulo spam, e classificou corretamente.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 12/20 · Conceito", "title": "Manutenção Preditiva", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Prever a falha de uma máquina com base em leituras de sensores de temperatura e vibração, usando Random Forest.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Empresas industriais usam esse tipo de modelo para antecipar problemas em equipamentos, evitando paradas não planejadas na produção — a manutenção deixa de ser 'reativa' e passa a ser 'preditiva'.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como um médico que aprende, olhando exames anteriores, a associar febre alta e pressão elevada a uma crise iminente — e alerta antes que ela aconteça.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 12/20 · Código & Resultado", "title": "Manutenção Preditiva", "html": "\n    <div class='code-wrap small'><pre class='code'>df = pd.DataFrame({\n    <span <span class='kw'>class</span>='st'>'temp'</span>: [<span class='nm'>70</span>, <span class='nm'>85</span>, <span class='nm'>75</span>, <span class='nm'>95</span>, <span class='nm'>80</span>],\n    <span <span class='kw'>class</span>='st'>'vibra'</span>: [<span class='nm'>0.5</span>, <span class='nm'>0.8</span>, <span class='nm'>0.6</span>, <span class='nm'>1.2</span>, <span class='nm'>0.7</span>],\n    <span <span class='kw'>class</span>='st'>'falha'</span>: [<span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>0</span>]\n})\nX = df[[<span <span class='kw'>class</span>='st'>'temp'</span>, <span <span class='kw'>class</span>='st'>'vibra'</span>]]\ny = df[<span <span class='kw'>class</span>='st'>'falha'</span>]\n\nmodel = RandomForestClassifier(n_estimators=<span class='nm'>50</span>)\nmodel.fit(X, y)\n\nprevisao = model.predict([[<span class='nm'>90</span>, <span class='nm'>1.0</span>]])\nprint(f<span <span class='kw'>class</span>='st'>\"Risco de falha detectado? {'Sim' <span class='kw'>if</span> previsao[<span class='nm'>0</span>]==<span class='nm'>1</span> <span class='kw'>else</span> 'Não'}\"</span>)\n<span class='cm'># Ajuda a economizar custos evitando paradas não planejadas.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Risco de falha detectado? Sim</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Os valores de teste (temperatura 90, vibração 1.0) ficam muito próximos dos casos que já falharam no treino (95/1.2 e 85/0.8) e distantes dos casos normais (70-80 / 0.5-0.7) — por isso o modelo aponta risco de falha.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 13/20 · Conceito", "title": "Análise de Risco de Crédito", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Avaliar a probabilidade de um cliente ser um mau pagador (alto risco), com base em renda e dívida atual.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>É a mesma lógica usada por bancos e fintechs para decidir a aprovação de empréstimos e cartões de crédito — automatizando (em parte) uma decisão que antes era só manual.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como um gerente de banco experiente que, olhando renda e dívida de um cliente novo, já tem uma noção intuitiva do risco — só que aqui essa 'intuição' vem de dados históricos, não de achismo.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 13/20 · Código & Resultado", "title": "Análise de Risco de Crédito", "html": "\n    <div class='code-wrap small'><pre class='code'>df = pd.DataFrame({\n    <span <span class='kw'>class</span>='st'>'renda'</span>: [<span class='nm'>3000</span>, <span class='nm'>8000</span>, <span class='nm'>2000</span>, <span class='nm'>12000</span>],\n    <span <span class='kw'>class</span>='st'>'divida'</span>: [<span class='nm'>5000</span>, <span class='nm'>2000</span>, <span class='nm'>7000</span>, <span class='nm'>1000</span>],\n    <span <span class='kw'>class</span>='st'>'risco'</span>: [<span class='nm'>1</span>, <span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>0</span>]  <span class='cm'># 1=Alto Risco, 0=Baixo Risco</span>\n})\nX = df[[<span <span class='kw'>class</span>='st'>'renda'</span>, <span <span class='kw'>class</span>='st'>'divida'</span>]]\ny = df[<span <span class='kw'>class</span>='st'>'risco'</span>]\n\nmodel = LogisticRegression()\nmodel.fit(X, y)\n\nprint(<span <span class='kw'>class</span>='st'>\"Probabilidade de risco para renda <span class='nm'>5000</span> e dívida <span class='nm'>3000</span>:\"</span>)\nprint(f<span <span class='kw'>class</span>='st'>\"{model.predict_proba([[<span class='nm'>5000</span>, <span class='nm'>3000</span>]])[<span class='nm'>0</span>][<span class='nm'>1</span>]:.<span class='nm'>2</span>%}\"</span>)\n<span class='cm'># Instituições financeiras usam isso para aprovar empréstimos.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Probabilidade de risco para renda 5000 e dívida 3000:\n27.36%</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> O perfil testado (renda 5000, dívida 3000) fica em uma posição intermediária entre os clientes de baixo risco (renda alta, dívida baixa) e os de alto risco (renda baixa, dívida alta) — por isso a probabilidade de risco fica relativamente baixa (27%), mais próxima do perfil seguro.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 14/20 · Conceito", "title": "Previsão de Demanda (Vendas)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Estimar as vendas do próximo dia com base no histórico dos dias anteriores, usando Random Forest Regressor.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Prever demanda é essencial para gestão de estoque: comprar pouco gera ruptura (falta de produto), comprar demais gera desperdício e capital parado.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como um comerciante experiente que, vendo a tendência de crescimento das vendas na semana, já sabe aproximadamente quanto pedir de mercadoria para o dia seguinte.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 14/20 · Código & Resultado", "title": "Previsão de Demanda (Vendas)", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Dia do mês e Vendas</span>\nX = np.array([<span class='nm'>1</span>, <span class='nm'>2</span>, <span class='nm'>3</span>, <span class='nm'>4</span>, <span class='nm'>5</span>, <span class='nm'>6</span>, <span class='nm'>7</span>]).reshape(-<span class='nm'>1</span>, <span class='nm'>1</span>)\ny = np.array([<span class='nm'>100</span>, <span class='nm'>110</span>, <span class='nm'>105</span>, <span class='nm'>120</span>, <span class='nm'>130</span>, <span class='nm'>125</span>, <span class='nm'>140</span>])\n\nmodel = RandomForestRegressor(n_estimators=<span class='nm'>100</span>)\nmodel.fit(X, y)\n\namanha = model.predict([[<span class='nm'>8</span>]])\nprint(f<span <span class='kw'>class</span>='st'>\"Previsão de vendas para o dia <span class='nm'>8</span>: {amanha[<span class='nm'>0</span>]:.0f} unidades\"</span>)\n<span class='cm'># Essencial para gestão de estoque e logística.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Previsão de vendas para o dia 8: 137 unidades</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> As vendas oscilam mas mostram uma tendência clara de alta ao longo dos 7 dias (100 → 140). A previsão de 137 unidades para o dia 8 é coerente com essa tendência de crescimento, ficando próxima do valor mais recente observado (140 no dia 7).</div>\n    "}, {"type": "content", "eyebrow": "Exercício 15/20 · Conceito", "title": "Sistema de Recomendação Simples", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Encontrar o usuário mais parecido com um usuário de referência, com base nas avaliações que ambos deram a diferentes produtos.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>É a lógica por trás do 'clientes que compraram isso também compraram aquilo' — encontrar vizinhos com gostos parecidos e recomendar o que eles gostaram.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é perguntar 'quem mais na sala tem gostos musicais parecidos com os meus?' e depois espiar a playlist dessa pessoa em busca de novas sugestões.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 15/20 · Código & Resultado", "title": "Sistema de Recomendação Simples", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Matriz: Usuário x Produto (Avaliações de 1 a 5)</span>\nratings = np.array([\n    [<span class='nm'>5</span>, <span class='nm'>4</span>, <span class='nm'>0</span>, <span class='nm'>1</span>],\n    [<span class='nm'>4</span>, <span class='nm'>5</span>, <span class='nm'>1</span>, <span class='nm'>0</span>],\n    [<span class='nm'>1</span>, <span class='nm'>0</span>, <span class='nm'>5</span>, <span class='nm'>4</span>],\n    [<span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>4</span>, <span class='nm'>5</span>]\n])\n\nmodel = NearestNeighbors(metric=<span <span class='kw'>class</span>='st'>'cosine'</span>, algorithm=<span <span class='kw'>class</span>='st'>'brute'</span>)\nmodel.fit(ratings)\n\ndist, indices = model.kneighbors([ratings[<span class='nm'>0</span>]], n_neighbors=<span class='nm'>2</span>)\nprint(f<span <span class='kw'>class</span>='st'>\"Usuário mais similar ao Usuário <span class='nm'>0</span>: {indices[<span class='nm'>0</span>][<span class='nm'>1</span>]}\"</span>)\n<span class='cm'># Baseado na ideia de que pessoas com gostos parecidos gostam das mesmas coisas.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Usuário mais similar ao Usuário 0: 1</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> O Usuário 0 avaliou os dois primeiros produtos com notas altas (5 e 4) e os dois últimos com notas baixas (0 e 1) — exatamente o mesmo padrão do Usuário 1 (4, 5, 1, 0). Por isso a distância de cosseno entre eles é a menor, e o modelo os aponta como mais parecidos.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 16/20 · Conceito", "title": "Análise de Sentimento com TF-IDF", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Classificar um texto como positivo ou negativo, usando TF-IDF (que pondera a importância das palavras) em vez da simples contagem.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>TF-IDF dá menos peso a palavras muito comuns ('o', 'a', 'de') e mais peso a palavras raras e discriminativas ('amei', 'odiei', 'excelente') — geralmente funciona melhor que a contagem simples para análise de sentimento.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como um professor que, ao corrigir uma redação, dá menos importância a palavras genéricas ('e', 'que') e presta mais atenção nas palavras raras e carregadas de significado que realmente definem o tom do texto.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 16/20 · Código & Resultado", "title": "Análise de Sentimento com TF-IDF", "html": "\n    <div class='code-wrap small'><pre class='code'>textos = [<span <span class='kw'>class</span>='st'>'Amei o produto!'</span>, <span <span class='kw'>class</span>='st'>'Odiei a entrega.'</span>, <span <span class='kw'>class</span>='st'>'Excelente atendimento.'</span>, <span <span class='kw'>class</span>='st'>'Muito ruim.'</span>]\nlabels = [<span <span class='kw'>class</span>='st'>'pos'</span>, <span <span class='kw'>class</span>='st'>'neg'</span>, <span <span class='kw'>class</span>='st'>'pos'</span>, <span <span class='kw'>class</span>='st'>'neg'</span>]\n\nvectorizer = TfidfVectorizer()\nX = vectorizer.fit_transform(textos)\nmodel = MultinomialNB()\nmodel.fit(X, labels)\n\nnovo = vectorizer.transform([<span <span class='kw'>class</span>='st'>'Atendimento fantástico!'</span>])\nprint(f<span <span class='kw'>class</span>='st'>\"Sentimento previsto: {model.predict(novo)[<span class='nm'>0</span>]}\"</span>)\n<span class='cm'># TF-IDF dá menos peso a palavras comuns como 'o', 'a', 'de'.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Sentimento previsto: pos</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> A palavra 'atendimento' já apareceu no texto positivo de treino ('Excelente atendimento.'), criando uma associação entre esse termo e o rótulo 'pos' — por isso a nova frase, mesmo com uma palavra nova ('fantástico'), foi classificada como positiva.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 17/20 · Conceito", "title": "Reconhecimento de Dígitos Manuscritos", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Classificar imagens de dígitos escritos à mão (0 a 9) usando um classificador SVM (Support Vector Machine).</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>É um exemplo clássico de Visão Computacional básica com scikit-learn — mostra que, mesmo sem redes neurais profundas, é possível atingir altíssima acurácia em tarefas de reconhecimento de imagem simples.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como uma criança que aprendeu a reconhecer números vendo centenas de exemplos escritos por pessoas diferentes — cada dígito tem um 'formato típico' que o modelo aprende a identificar nos pixels da imagem.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 17/20 · Código & Resultado", "title": "Reconhecimento de Dígitos Manuscritos", "html": "\n    <div class='code-wrap small'><pre class='code'>digits = load_digits()\nX_train, X_test, y_train, y_test = train_test_split(digits.data, digits.target, test_size=<span class='nm'>0.2</span>)\n\nmodel = SVC(gamma=<span class='nm'>0.001</span>)\nmodel.fit(X_train, y_train)\n\nacuracia = model.score(X_test, y_test)\nprint(f<span <span class='kw'>class</span>='st'>\"Acurácia no reconhecimento de dígitos: {acuracia:.<span class='nm'>2</span>%}\"</span>)\n<span class='cm'># Demonstra o poder do Scikit-learn para Visão Computacional básica.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Acurácia no reconhecimento de dígitos: 99.44%</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> 99.44% de acurácia é um resultado excelente — de cada ~180 dígitos de teste, o modelo erra menos de 1. Isso mostra como o SVC com kernel RBF é muito eficaz para imagens pequenas e bem padronizadas como as do dataset load_digits.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 18/20 · Conceito", "title": "Diagnóstico Médico (Câncer)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Classificar um tumor como benigno ou maligno, com base em duas medidas (tamanho e textura), usando Regressão Logística.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Modelos como esse são usados como apoio (não substituto) ao diagnóstico médico, ajudando profissionais a priorizar casos que merecem investigação mais aprofundada.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> funciona como um 'segundo parecer' rápido: não substitui o médico, mas ajuda a levantar uma bandeira de atenção quando o padrão dos exames se parece com casos preocupantes do passado.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 18/20 · Código & Resultado", "title": "Diagnóstico Médico (Câncer)", "html": "\n    <div class='code-wrap small'><pre class='code'><span class='cm'># Tamanho e Textura do tumor</span>\nX = [[<span class='nm'>14.2</span>, <span class='nm'>20.1</span>], [<span class='nm'>18.5</span>, <span class='nm'>23.4</span>], [<span class='nm'>12.1</span>, <span class='nm'>18.2</span>], [<span class='nm'>20.3</span>, <span class='nm'>25.1</span>]]\ny = [<span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>0</span>, <span class='nm'>1</span>]  <span class='cm'># 0=Benigno, 1=Maligno</span>\n\nmodel = LogisticRegression()\nmodel.fit(X, y)\n\nprint(f<span <span class='kw'>class</span>='st'>\"Probabilidade de ser maligno (tumor <span class='nm'>16.0</span>, <span class='nm'>21.0</span>): {model.predict_proba([[<span class='nm'>16.0</span>, <span class='nm'>21.0</span>]])[<span class='nm'>0</span>][<span class='nm'>1</span>]:.<span class='nm'>2</span>%}\"</span>)\n<span class='cm'># Modelos assim auxiliam médicos em diagnósticos precoces.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Probabilidade de ser maligno (tumor 16.0, 21.0): 36.61%</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> O tumor testado (16.0, 21.0) fica numericamente entre os exemplos benignos (14.2/20.1 e 12.1/18.2) e os malignos (18.5/23.4 e 20.3/25.1), mas mais próximo do lado benigno — por isso a probabilidade de malignidade fica abaixo de 50% (36.61%).</div>\n    "}, {"type": "content", "eyebrow": "Exercício 19/20 · Conceito", "title": "Otimização de Hiperparâmetros (GridSearchCV)", "html": "\n    <div class='card' style='margin-bottom:14px;'>\n      <h3>O que será aplicado</h3>\n      <p class='body-line' style='margin:0;'>Testar automaticamente várias combinações de configurações (hiperparâmetros) de um Random Forest para encontrar a melhor delas, usando validação cruzada.</p>\n    </div>\n    <div class='card'>\n      <h3>Por que este exercício importa</h3>\n      <p class='body-line' style='margin:0;'>Escolher hiperparâmetros manualmente, no 'chute', é ineficiente e sujeito a erro. O GridSearchCV testa sistematicamente todas as combinações do grid definido e escolhe a que performa melhor, com validação cruzada garantindo um resultado confiável.</p>\n    </div>\n    <div class='analogia'><b>Analogia:</b> é como testar sistematicamente todas as combinações de tempero de uma receita (mais sal, menos sal, mais pimenta...) em pequenas porções, em vez de arriscar tudo em uma única panela grande com base em um palpite.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 19/20 · Código & Resultado", "title": "Otimização de Hiperparâmetros (GridSearchCV)", "html": "\n    <div class='code-wrap small'><pre class='code'>X, y = load_iris(return_X_y=<span class='kw'>True</span>)\nparam_grid = {<span <span class='kw'>class</span>='st'>'n_estimators'</span>: [<span class='nm'>10</span>, <span class='nm'>50</span>, <span class='nm'>100</span>], <span <span class='kw'>class</span>='st'>'max_depth'</span>: [<span class='kw'>None</span>, <span class='nm'>5</span>, <span class='nm'>10</span>]}\n\ngrid = GridSearchCV(RandomForestClassifier(), param_grid, cv=<span class='nm'>3</span>)\ngrid.fit(X, y)\n\nprint(<span <span class='kw'>class</span>='st'>\"Melhores parâmetros encontrados:\"</span>, grid.best_params_)\n<span class='cm'># Automatiza a busca pela melhor performance do modelo.</span></pre></div>\n    <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Melhores parâmetros encontrados: {'max_depth': None, 'n_estimators': 100}</pre></div>\n    <div class='analogia' style='margin-top:10px;'><b>Por que o resultado é esse:</b> Entre as 9 combinações testadas (3 valores de n_estimators × 3 de max_depth), a que usa 100 árvores sem limite de profundidade (max_depth=None) obteve a melhor pontuação média na validação cruzada — mais árvores e mais liberdade para crescer ajudaram o modelo a capturar melhor os padrões do dataset Iris.</div>\n    "}, {"type": "content", "eyebrow": "Exercício 20/20 · Fechamento", "title": "Pipeline de Machine Learning Completo", "html": "\n        <p class='body-line'>Encadear em um único fluxo as três etapas essenciais de um projeto de ML: tratar dados ausentes (imputação), escalonar as variáveis e treinar o classificador — tudo com um só comando.</p>\n        <div class='analogia' style='margin-bottom:10px;'><b>Por que este exercício fecha a lista:</b> Um Pipeline garante que os dados de teste (e, no futuro, dados novos de produção) passem exatamente pelas mesmas transformações aplicadas no treino, evitando erros manuais e vazamento de dados (data leakage). É a forma profissional de organizar um projeto de ML. <br><b>Analogia:</b> é uma linha de montagem de fábrica: a peça bruta entra em uma ponta, passa automaticamente por cada estação (limpeza, ajuste, montagem) na ordem certa, e sai pronta do outro lado — sem que ninguém precise lembrar manualmente de cada etapa.</div>\n        <div class='code-wrap small'><pre class='code'>X = np.array([[<span class='nm'>20</span>, <span class='nm'>1000</span>], [<span class='nm'>30</span>, <span class='nm'>2000</span>], [np.nan, <span class='nm'>1500</span>], [<span class='nm'>40</span>, <span class='nm'>3000</span>]])\ny = [<span class='nm'>0</span>, <span class='nm'>0</span>, <span class='nm'>1</span>, <span class='nm'>1</span>]\n\npipeline = Pipeline([\n    (<span <span class='kw'>class</span>='st'>'imputer'</span>, SimpleImputer(strategy=<span <span class='kw'>class</span>='st'>'mean'</span>)),\n    (<span <span class='kw'>class</span>='st'>'scaler'</span>, StandardScaler()),\n    (<span <span class='kw'>class</span>='st'>'clf'</span>, LogisticRegression())\n])\n\npipeline.fit(X, y)\nprint(<span <span class='kw'>class</span>='st'>\"Previsão com dados brutos (<span class='nm'>25</span>, <span class='nm'>1200</span>):\"</span>, pipeline.predict([[<span class='nm'>25</span>, <span class='nm'>1200</span>]])[<span class='nm'>0</span>])\n<span class='cm'># Garante que os dados de teste passem exatamente pelas mesmas transformações do treino.</span></pre></div>\n        <div class='out-wrap'><div class='out-label'>&#9654; Saída no Colab</div><pre class='out'>Previsão com dados brutos (25, 1200): 0</pre></div>\n        <div class='analogia' style='margin-top:8px;'><b>Por que o resultado é esse:</b> Basta chamar pipeline.predict() com os dados brutos (25, 1200) — o próprio Pipeline cuida de imputar valores ausentes e escalonar antes de classificar. O ponto (25, 1200) fica mais próximo dos exemplos rotulados como classe 0 (20/1000 e 30/2000) do que dos rotulados como classe 1, por isso essa é a previsão final.</div>\n        "}];
+
+function buildSlideEl(s, idx){
+  const el = document.createElement('div');
+  el.className = 'slide';
+  el.innerHTML = DOTS_MARKUP;
+
+  if(s.type === 'cover'){
+    const wrap = document.createElement('div');
+    wrap.className = 'cover';
+    wrap.innerHTML = `
+      <div class="kicker">${s.kicker}</div>
+      <h1>${s.title}</h1>
+      <p>${s.body}</p>
+      <div class="tag">${s.tag}</div>
+    `;
+    el.appendChild(wrap);
+  } else if(s.type === 'content'){
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div class="eyebrow">${s.eyebrow}</div>
+      <h1 class="title">${s.title}</h1>
+      ${s.html}
+    `;
+    el.appendChild(wrap);
+  }
+
+  const pn = document.createElement('div');
+  pn.className = 'pagenum';
+  pn.textContent = (idx+1) + ' / ' + SLIDES.length;
+  el.appendChild(pn);
+
+  return el;
+}
+
+let current = 0;
+const stage = document.getElementById('stage');
+const slideEls = SLIDES.map((s,i)=>{
+  const el = buildSlideEl(s,i);
+  stage.appendChild(el);
+  return el;
+});
+
+function render(){
+  slideEls.forEach((el,i)=>{
+    el.classList.toggle('active', i===current);
+  });
+  document.getElementById('counter').textContent = (current+1) + ' / ' + SLIDES.length;
+  document.getElementById('progressFill').style.width = ((current+1)/SLIDES.length*100) + '%';
+}
+function nextSlide(){
+  if(current < SLIDES.length-1){ current++; render(); }
+}
+function prevSlide(){
+  if(current > 0){ current--; render(); }
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ nextSlide(); e.preventDefault(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ prevSlide(); e.preventDefault(); }
+  if(e.key === 'Home'){ current=0; render(); }
+  if(e.key === 'End'){ current=SLIDES.length-1; render(); }
+});
+
+let touchStartX = null;
+document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(touchStartX===null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(dx > 50) prevSlide();
+  else if(dx < -50) nextSlide();
+  touchStartX = null;
+});
+
+render();
+</script>
+
+</body>
+</html>
